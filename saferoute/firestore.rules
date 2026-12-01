@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ocorrencias/{occurrenceId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.usuario_id == request.auth.uid
+        && request.resource.data.status == 'ativa'
+        && request.resource.data.local.latitude is number
+        && request.resource.data.local.longitude is number;
+      allow update: if request.auth != null
+        && (
+          (
+            resource.data.usuario_id == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto_url'])
+          )
+          || (
+            resource.data.usuario_id != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmacoes'])
+            && request.resource.data.confirmacoes.diff(resource.data.confirmacoes)
+              .affectedKeys().hasOnly([request.auth.uid])
+          )
+        );
+    }
+
+    match /rotas/{routeId} {
+      allow read: if request.auth != null
+        && resource.data.usuario_id == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.usuario_id == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.usuario_id == request.auth.uid
+        && request.resource.data.usuario_id == request.auth.uid;
+    }
+  }
+}

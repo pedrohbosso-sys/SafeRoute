@@ -2,17 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../model/ocorrencia.dart';
 
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabaseKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const mapboxToken = String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
+const mapboxConfigured =
+    mapboxToken != '' && mapboxToken != 'PUT_YOUR_MAPBOX_ACCESS_TOKEN_HERE';
 
 class RouteChoice {
   const RouteChoice({
@@ -27,9 +29,95 @@ class RouteChoice {
   final bool safe;
 }
 
+class WeatherSnapshot {
+  const WeatherSnapshot({
+    required this.temperatureC,
+    required this.precipitationMm,
+    required this.precipitationProbability,
+    required this.weatherCode,
+    required this.observedAt,
+  });
+
+  final double temperatureC;
+  final double precipitationMm;
+  final int precipitationProbability;
+  final int weatherCode;
+  final DateTime observedAt;
+
+  bool get rainAlert =>
+      precipitationMm > 0 ||
+      precipitationProbability >= 60 ||
+      (weatherCode >= 51 && weatherCode <= 67) ||
+      (weatherCode >= 80 && weatherCode <= 82) ||
+      weatherCode >= 95;
+
+  String get description => switch (weatherCode) {
+    0 => 'Céu limpo',
+    1 => 'Predominantemente aberto',
+    2 => 'Parcialmente nublado',
+    3 => 'Nublado',
+    45 || 48 => 'Neblina',
+    >= 51 && <= 55 => 'Garoa',
+    >= 56 && <= 57 => 'Garoa congelante',
+    >= 61 && <= 65 => 'Chuva',
+    >= 66 && <= 67 => 'Chuva congelante',
+    >= 71 && <= 77 => 'Neve',
+    >= 80 && <= 82 => 'Pancadas de chuva',
+    >= 85 && <= 86 => 'Pancadas de neve',
+    >= 95 => 'Trovoada',
+    _ => 'Condição não identificada',
+  };
+}
+
+class FloodHotspot {
+  const FloodHotspot({
+    required this.location,
+    required this.reportCount,
+    required this.latestReport,
+  });
+
+  final LatLng location;
+  final int reportCount;
+  final DateTime latestReport;
+}
+
+class _HotspotCluster {
+  _HotspotCluster(Ocorrencia incident)
+    : latitude = incident.local!.latitude,
+      longitude = incident.local!.longitude,
+      reportCount = 1,
+      latestReport = incident.dataOcorrencia;
+
+  double latitude;
+  double longitude;
+  int reportCount;
+  DateTime latestReport;
+
+  void add(Ocorrencia incident) {
+    latitude =
+        (latitude * reportCount + incident.local!.latitude) / (reportCount + 1);
+    longitude =
+        (longitude * reportCount + incident.local!.longitude) /
+        (reportCount + 1);
+    reportCount++;
+    if (incident.dataOcorrencia.isAfter(latestReport)) {
+      latestReport = incident.dataOcorrencia;
+    }
+  }
+}
+
 class AppController extends ChangeNotifier {
-  AppController(this.client);
-  final SupabaseClient? client;
+  AppController({
+    this.auth,
+    this.firestore,
+    this.storage,
+    http.Client? httpClient,
+  }) : _httpClient = httpClient ?? http.Client();
+
+  final FirebaseAuth? auth;
+  final FirebaseFirestore? firestore;
+  final FirebaseStorage? storage;
+  final http.Client _httpClient;
   static const fallback = LatLng(-22.7371, -47.3331);
 
   LatLng position = fallback;
@@ -37,24 +125,37 @@ class AppController extends ChangeNotifier {
   LatLng? destination;
   String destinationName = '';
   List<Ocorrencia> incidents = [];
+  List<FloodHotspot> floodHotspots = [];
   List<RouteChoice> routes = [];
+  WeatherSnapshot? weather;
+  bool weatherBusy = false;
+  String? weatherError;
   bool busy = false;
   String? error;
   int selectedRoute = 0;
   bool navigating = false;
+  bool mapLayerVisible = true;
+  bool routesLayerVisible = true;
+  bool detourLayerVisible = true;
+  bool hotspotsLayerVisible = true;
   StreamSubscription<Position>? _positionSubscription;
-  int? _savedRouteId;
+  Timer? _weatherTimer;
+  String? _savedRouteId;
 
-  bool get authenticated => client?.auth.currentUser != null;
-  String? get userId => client?.auth.currentUser?.id;
-  bool get configured => client != null;
+  bool get authenticated => auth?.currentUser != null;
+  String? get userId => auth?.currentUser?.uid;
+  bool get configured => auth != null && firestore != null;
 
   Future<void> start() async {
-    await locate();
-    await loadIncidents();
+    await locate(updateWeather: false);
+    await Future.wait([loadIncidents(), refreshWeather()]);
+    _weatherTimer = Timer.periodic(
+      const Duration(minutes: 15),
+      (_) => refreshWeather(),
+    );
   }
 
-  Future<void> locate() async {
+  Future<void> locate({bool updateWeather = true}) async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return;
       var permission = await Geolocator.checkPermission();
@@ -73,59 +174,149 @@ class AppController extends ChangeNotifier {
       position = LatLng(value.latitude, value.longitude);
       locationAvailable = true;
       notifyListeners();
+      if (updateWeather) await refreshWeather();
     } catch (_) {
       // The map remains usable around the initial service area.
     }
   }
 
+  Future<void> refreshWeather() async {
+    weatherBusy = true;
+    weatherError = null;
+    notifyListeners();
+    try {
+      final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': position.latitude.toString(),
+        'longitude': position.longitude.toString(),
+        'current': 'temperature_2m,precipitation,weather_code',
+        'hourly': 'precipitation_probability',
+        'forecast_days': '1',
+        'timezone': 'auto',
+      });
+      final response = await _httpClient
+          .get(uri)
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) {
+        throw StateError('Serviço de clima indisponível.');
+      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final current = data['current'] as Map<String, dynamic>;
+      final hourly = data['hourly'] as Map<String, dynamic>;
+      final times = (hourly['time'] as List).cast<String>();
+      final probabilities = (hourly['precipitation_probability'] as List)
+          .cast<num>();
+      final currentTime = DateTime.parse(current['time'] as String);
+      var nearestHour = 0;
+      for (var index = 1; index < times.length; index++) {
+        if (DateTime.parse(times[index]).difference(currentTime).abs() <
+            DateTime.parse(times[nearestHour]).difference(currentTime).abs()) {
+          nearestHour = index;
+        }
+      }
+      weather = WeatherSnapshot(
+        temperatureC: (current['temperature_2m'] as num).toDouble(),
+        precipitationMm: (current['precipitation'] as num).toDouble(),
+        precipitationProbability: probabilities[nearestHour].toInt(),
+        weatherCode: (current['weather_code'] as num).toInt(),
+        observedAt: currentTime,
+      );
+    } catch (e) {
+      weatherError = 'Não foi possível atualizar o clima: $e';
+    } finally {
+      weatherBusy = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> signIn(String email, String password) async {
-    if (client == null) throw StateError('Configure o Supabase para entrar.');
-    await client!.auth.signInWithPassword(email: email, password: password);
+    if (auth == null) {
+      throw StateError('Configure o Firebase para entrar.');
+    }
+    await auth!.signInWithEmailAndPassword(email: email, password: password);
     notifyListeners();
     await loadIncidents();
   }
 
   Future<void> signUp(String name, String email, String password) async {
-    if (client == null) {
-      throw StateError('Configure o Supabase para cadastrar.');
+    if (auth == null) {
+      throw StateError('Configure o Firebase para cadastrar.');
     }
-    await client!.auth.signUp(
+    final credential = await auth!.createUserWithEmailAndPassword(
       email: email,
       password: password,
-      data: {'nome': name},
     );
+    await credential.user?.updateDisplayName(name);
     notifyListeners();
   }
 
   Future<void> resetPassword(String email) async {
-    if (client == null) {
-      throw StateError('Configure o Supabase para recuperar a senha.');
+    if (auth == null) {
+      throw StateError('Configure o Firebase para recuperar a senha.');
     }
-    await client!.auth.resetPasswordForEmail(email);
+    await auth!.sendPasswordResetEmail(email: email);
   }
 
   Future<void> signOut() async {
-    await client?.auth.signOut();
+    await auth?.signOut();
     notifyListeners();
   }
 
   Future<void> loadIncidents() async {
-    if (client == null) return;
+    if (firestore == null) return;
     try {
-      final data = await client!
-          .from('ocorrencia')
-          .select('*, local(*), confirmacao(confirmada)')
-          .eq('status', 'ativa')
-          .gt('validade', DateTime.now().toUtc().toIso8601String())
-          .order('data_ocorrencia', ascending: false);
-      incidents = (data as List)
-          .map((row) => Ocorrencia.fromJson(row as Map<String, dynamic>))
-          .toList();
+      final snapshot = await firestore!
+          .collection('ocorrencias')
+          .orderBy('data_ocorrencia', descending: true)
+          .limit(500)
+          .get();
+      final allIncidents = snapshot.docs.map((document) {
+        final data = document.data();
+        data['id'] = document.id;
+        return Ocorrencia.fromJson(data);
+      }).toList();
+      incidents = allIncidents.where((item) => item.ativa).toList();
+      floodHotspots = _findFloodHotspots(allIncidents);
       error = null;
     } catch (e) {
       error = 'Não foi possível carregar as ocorrências: $e';
     }
     notifyListeners();
+  }
+
+  List<FloodHotspot> _findFloodHotspots(List<Ocorrencia> values) {
+    final clusters = <_HotspotCluster>[];
+    for (final incident in values.where(
+      (item) =>
+          (item.tipo == 'alagamento' || item.tipo == 'enchente') &&
+          item.local != null,
+    )) {
+      final cluster = clusters.cast<_HotspotCluster?>().firstWhere(
+        (candidate) =>
+            candidate != null &&
+            const Distance().as(
+                  LengthUnit.Meter,
+                  LatLng(candidate.latitude, candidate.longitude),
+                  LatLng(incident.local!.latitude, incident.local!.longitude),
+                ) <
+                300,
+        orElse: () => null,
+      );
+      if (cluster == null) {
+        clusters.add(_HotspotCluster(incident));
+      } else {
+        cluster.add(incident);
+      }
+    }
+    return clusters
+        .where((cluster) => cluster.reportCount >= 2)
+        .map(
+          (cluster) => FloodHotspot(
+            location: LatLng(cluster.latitude, cluster.longitude),
+            reportCount: cluster.reportCount,
+            latestReport: cluster.latestReport,
+          ),
+        )
+        .toList();
   }
 
   Future<bool> report({
@@ -136,56 +327,52 @@ class AppController extends ChangeNotifier {
     Uint8List? photoBytes,
   }) async {
     if (!authenticated) throw StateError('Entre para publicar ocorrências.');
+    if (firestore == null) {
+      throw StateError('Configure o Firebase para publicar ocorrências.');
+    }
     if (!locationAvailable && point == fallback) {
       throw StateError(
         'Ative o GPS ou ajuste as coordenadas antes de publicar.',
       );
     }
     final now = DateTime.now().toUtc();
-    final local = await client!
-        .from('local')
-        .insert({
-          'endereco':
-              '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
-          'latitude': point.latitude,
-          'longitude': point.longitude,
-        })
-        .select('id')
-        .single();
-    final occurrence = await client!
-        .from('ocorrencia')
-        .insert({
-          'usuario_id': userId,
-          'local_id': local['id'],
-          'tipo': type,
-          'descricao': description,
-          'gravidade': severity,
-          'data_ocorrencia': now.toIso8601String(),
-          'validade': now
-              .add(Duration(hours: severity == 3 ? 4 : 2))
-              .toIso8601String(),
-          'status': 'ativa',
-        })
-        .select('id')
-        .single();
+    final occurrence = firestore!.collection('ocorrencias').doc();
+    await occurrence.set({
+      'usuario_id': userId,
+      'tipo': type,
+      'descricao': description,
+      'gravidade': severity,
+      'data_ocorrencia': Timestamp.fromDate(now),
+      'validade': Timestamp.fromDate(
+        now.add(Duration(hours: severity == 3 ? 4 : 2)),
+      ),
+      'status': 'ativa',
+      'local': {
+        'id': occurrence.id,
+        'endereco':
+            '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
+        'latitude': point.latitude,
+        'longitude': point.longitude,
+      },
+      'confirmacoes': <String, bool>{},
+    });
     var photoSaved = true;
     if (photoBytes != null) {
-      try {
-        final path = '$userId/${occurrence['id']}.jpg';
-        await client!.storage
-            .from('incident-photos')
-            .uploadBinary(
-              path,
-              photoBytes,
-              fileOptions: const FileOptions(contentType: 'image/jpeg'),
-            );
-        final url = client!.storage.from('incident-photos').getPublicUrl(path);
-        await client!
-            .from('ocorrencia')
-            .update({'foto_url': url})
-            .eq('id', occurrence['id']);
-      } catch (_) {
+      if (storage == null) {
         photoSaved = false;
+      } else {
+        try {
+          final photo = storage!.ref(
+            'incident-photos/$userId/${occurrence.id}.jpg',
+          );
+          await photo.putData(
+            photoBytes,
+            SettableMetadata(contentType: 'image/jpeg'),
+          );
+          await occurrence.update({'foto_url': await photo.getDownloadURL()});
+        } catch (_) {
+          photoSaved = false;
+        }
       }
     }
     await loadIncidents();
@@ -197,17 +384,26 @@ class AppController extends ChangeNotifier {
     if (incident.usuarioId == userId) {
       throw StateError('Você não pode confirmar sua própria ocorrência.');
     }
-    await client!.from('confirmacao').upsert({
-      'ocorrencia_id': incident.id,
-      'usuario_id': userId,
-      'confirmada': exists,
-      'data_confirmacao': DateTime.now().toUtc().toIso8601String(),
-    }, onConflict: 'ocorrencia_id,usuario_id');
+    if (firestore == null) {
+      throw StateError('Configure o Firebase para confirmar ocorrências.');
+    }
+    final reference = firestore!.collection('ocorrencias').doc(incident.id);
+    await firestore!.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
+      if (!snapshot.exists) {
+        throw StateError('Esta ocorrência não está mais disponível.');
+      }
+      final confirmations = Map<String, dynamic>.from(
+        snapshot.data()?['confirmacoes'] as Map? ?? {},
+      );
+      confirmations[userId!] = exists;
+      transaction.update(reference, {'confirmacoes': confirmations});
+    });
     await loadIncidents();
   }
 
   Future<void> searchDestination(String query) async {
-    if (mapboxToken.isEmpty) {
+    if (!mapboxConfigured) {
       throw StateError(
         'Configure MAPBOX_ACCESS_TOKEN para pesquisar destinos.',
       );
@@ -222,7 +418,7 @@ class AppController extends ChangeNotifier {
         'proximity': '${position.longitude},${position.latitude}',
       },
     );
-    final response = await http.get(uri);
+    final response = await _httpClient.get(uri);
     if (response.statusCode != 200) {
       throw StateError('Falha na busca de destino.');
     }
@@ -242,7 +438,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> calculateRoutes() async {
     final target = destination;
-    if (target == null || mapboxToken.isEmpty) return;
+    if (target == null || !mapboxConfigured) return;
     busy = true;
     error = null;
     notifyListeners();
@@ -258,7 +454,7 @@ class AppController extends ChangeNotifier {
           'steps': 'false',
         },
       );
-      final response = await http.get(uri);
+      final response = await _httpClient.get(uri);
       if (response.statusCode != 200) {
         throw StateError('Serviço de rotas indisponível.');
       }
@@ -334,48 +530,56 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleMapLayer() {
+    mapLayerVisible = !mapLayerVisible;
+    notifyListeners();
+  }
+
+  void toggleRoutesLayer() {
+    routesLayerVisible = !routesLayerVisible;
+    notifyListeners();
+  }
+
+  void toggleDetourLayer() {
+    detourLayerVisible = !detourLayerVisible;
+    notifyListeners();
+  }
+
+  void toggleHotspotsLayer() {
+    hotspotsLayerVisible = !hotspotsLayerVisible;
+    notifyListeners();
+  }
+
   Future<void> startNavigation() async {
-    if (routes.isEmpty || !routes[selectedRoute].safe) {
+    if (routes.isEmpty ||
+        selectedRoute >= routes.length ||
+        !routes[selectedRoute].safe) {
       throw StateError('Nenhuma rota segura disponível.');
     }
-    await locate();
+    await locate(updateWeather: false);
     if (!locationAvailable) {
       throw StateError('Permita o acesso ao GPS para acompanhar sua rota.');
     }
-    if (authenticated && destination != null) {
+    if (authenticated && destination != null && firestore != null) {
       try {
-        final origin = await client!
-            .from('local')
-            .insert({
-              'endereco': 'Origem GPS',
-              'latitude': position.latitude,
-              'longitude': position.longitude,
-            })
-            .select('id')
-            .single();
-        final target = await client!
-            .from('local')
-            .insert({
-              'endereco': destinationName,
-              'latitude': destination!.latitude,
-              'longitude': destination!.longitude,
-            })
-            .select('id')
-            .single();
         final selected = routes[selectedRoute];
-        final saved = await client!
-            .from('rota')
-            .insert({
-              'usuario_id': userId,
-              'origem_local_id': origin['id'],
-              'destino_local_id': target['id'],
-              'distancia_km': selected.km,
-              'tempo_estimado_minutos': selected.minutes,
-              'status': 'em_andamento',
-            })
-            .select('id')
-            .single();
-        _savedRouteId = saved['id'] as int;
+        final saved = await firestore!.collection('rotas').add({
+          'usuario_id': userId,
+          'origem': {
+            'latitude': position.latitude,
+            'longitude': position.longitude,
+          },
+          'destino': {
+            'nome': destinationName,
+            'latitude': destination!.latitude,
+            'longitude': destination!.longitude,
+          },
+          'distancia_km': selected.km,
+          'tempo_estimado_minutos': selected.minutes,
+          'status': 'em_andamento',
+          'created_at': FieldValue.serverTimestamp(),
+        });
+        _savedRouteId = saved.id;
       } catch (e) {
         error = 'Rota iniciada, mas não foi salva no histórico: $e';
       }
@@ -400,14 +604,13 @@ class AppController extends ChangeNotifier {
     await _positionSubscription?.cancel();
     _positionSubscription = null;
     navigating = false;
-    if (_savedRouteId != null && client != null) {
+    if (_savedRouteId != null && firestore != null) {
       try {
-        await client!
-            .from('rota')
-            .update({'status': 'concluida'})
-            .eq('id', _savedRouteId!);
-      } catch (_) {
-        /* Keep local navigation usable. */
+        await firestore!.collection('rotas').doc(_savedRouteId).update({
+          'status': 'concluida',
+        });
+      } catch (e) {
+        error = 'Navegação encerrada, mas o histórico não foi atualizado: $e';
       }
       _savedRouteId = null;
     }
@@ -417,6 +620,8 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _weatherTimer?.cancel();
+    _httpClient.close();
     super.dispose();
   }
 }

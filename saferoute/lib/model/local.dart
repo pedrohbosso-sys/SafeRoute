@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Local {
   const Local({
     required this.id,
@@ -7,17 +9,23 @@ class Local {
     this.createdAt,
   });
 
-  final int id;
+  final String id;
   final String endereco;
   final double latitude;
   final double longitude;
   final DateTime? createdAt;
 
   factory Local.fromJson(Map<String, dynamic> json) => Local(
-    id: json['id'] as int,
+    id: json['id']?.toString() ?? '',
     endereco: json['endereco'] as String? ?? '',
     latitude: (json['latitude'] as num).toDouble(),
     longitude: (json['longitude'] as num).toDouble(),
-    createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+    createdAt: _parseDate(json['created_at']),
   );
+}
+
+DateTime? _parseDate(dynamic value) {
+  if (value is Timestamp) return value.toDate();
+  if (value is DateTime) return value;
+  return DateTime.tryParse(value?.toString() ?? '');
 }

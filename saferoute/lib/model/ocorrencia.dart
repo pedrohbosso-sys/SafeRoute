@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'local.dart';
 
 class Ocorrencia {
@@ -18,9 +20,9 @@ class Ocorrencia {
     this.createdAt,
   });
 
-  final int id;
+  final String id;
   final String usuarioId;
-  final int localId;
+  final String localId;
   final String tipo;
   final String descricao;
   final DateTime dataOcorrencia;
@@ -35,26 +37,38 @@ class Ocorrencia {
 
   bool get ativa => status == 'ativa' && validade.isAfter(DateTime.now());
 
-  factory Ocorrencia.fromJson(Map<String, dynamic> json) => Ocorrencia(
-    id: json['id'] as int,
-    usuarioId: json['usuario_id'] as String,
-    localId: json['local_id'] as int,
-    tipo: json['tipo'] as String,
-    descricao: json['descricao'] as String? ?? '',
-    dataOcorrencia: DateTime.parse(json['data_ocorrencia'] as String),
-    validade: DateTime.parse(json['validade'] as String),
-    status: json['status'] as String,
-    gravidade: json['gravidade'] as int? ?? 1,
-    fotoUrl: json['foto_url'] as String?,
-    confirmadas: (json['confirmacao'] as List? ?? [])
-        .where((value) => (value as Map)['confirmada'] == true)
-        .length,
-    contestadas: (json['confirmacao'] as List? ?? [])
-        .where((value) => (value as Map)['confirmada'] == false)
-        .length,
-    local: json['local'] is Map<String, dynamic>
-        ? Local.fromJson(json['local'] as Map<String, dynamic>)
-        : null,
-    createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-  );
+  factory Ocorrencia.fromJson(Map<String, dynamic> json) {
+    final localData = json['local'];
+    final confirmations = json['confirmacoes'] ?? json['confirmacao'] ?? [];
+    final confirmationValues = confirmations is Map
+        ? confirmations.values
+        : (confirmations as List).map((value) => (value as Map)['confirmada']);
+    return Ocorrencia(
+      id: json['id'].toString(),
+      usuarioId: json['usuario_id'] as String,
+      localId:
+          (json['local_id'] ?? (localData is Map ? localData['id'] : null))
+              ?.toString() ??
+          '',
+      tipo: json['tipo'] as String,
+      descricao: json['descricao'] as String? ?? '',
+      dataOcorrencia: _parseDate(json['data_ocorrencia'])!,
+      validade: _parseDate(json['validade'])!,
+      status: json['status'] as String,
+      gravidade: json['gravidade'] as int? ?? 1,
+      fotoUrl: json['foto_url'] as String?,
+      confirmadas: confirmationValues.where((value) => value == true).length,
+      contestadas: confirmationValues.where((value) => value == false).length,
+      local: localData is Map
+          ? Local.fromJson(Map<String, dynamic>.from(localData))
+          : null,
+      createdAt: _parseDate(json['created_at']),
+    );
+  }
+}
+
+DateTime? _parseDate(dynamic value) {
+  if (value is Timestamp) return value.toDate();
+  if (value is DateTime) return value;
+  return DateTime.tryParse(value?.toString() ?? '');
 }

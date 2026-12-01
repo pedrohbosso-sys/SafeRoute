@@ -325,9 +325,11 @@ As tecnologias abaixo são sugestões iniciais e poderão ser ajustadas durante 
 |---|---|
 | Flutter | Desenvolvimento multiplataforma. |
 | Dart | Linguagem de programação. |
-| Supabase | Backend e autenticação. |
-| PostgreSQL | Banco de dados. |
-| Mapbox ou Google Maps | Exibição de mapas. |
+| Firebase Authentication | Cadastro e autenticação. |
+| Cloud Firestore | Ocorrências, confirmações, rotas e pontos críticos. |
+| Firebase Storage | Fotos de ocorrências. |
+| Open-Meteo | Clima atual e probabilidade de chuva, sem chave de API. |
+| Mapbox | Exibição do mapa, busca de destinos e rotas. |
 | GPS | Identificação da localização. |
 
 ## 13. Wireframes e Prototipagem
@@ -520,24 +522,41 @@ O aplicativo em `lib/` segue MVC: `model/` contém um arquivo por entidade do DE
 Login (L), Mapa (M), Ações (A), Mapas/Rotas (J) e Informações (I). O visual usa a
 paleta `#4C99A6` do [projeto Stitch](https://stitch.google.com/projects/969862646073581713).
 
-1. Crie um projeto Supabase e execute [supabase/schema.sql](supabase/schema.sql) no SQL Editor.
-   No esquema físico, `usuario.id` é UUID para referenciar `auth.users`; as demais
-   chaves seguem o DER com IDs inteiros.
-2. Copie [config.example.json](config.example.json) para `config.local.json` e preencha
-   a URL e a chave publicável do Supabase e um token público do Mapbox com acesso a
-   mapas, Geocoding e Directions. `config.local.json` é ignorado pelo Git.
-3. Execute `flutter pub get` e `flutter run --dart-define-from-file=config.local.json`.
+1. Crie um projeto Firebase, habilite o provedor E-mail/Senha em Authentication
+   e crie o banco Cloud Firestore.
+2. Publique as regras do Firestore com
+   `firebase deploy --only firestore:rules`. Firebase Storage é opcional; se
+   habilitá-lo, configure também o bucket e publique `storage.rules`.
+3. Copie [config.example.json](config.example.json) para `config.local.json` e
+   substitua os valores `PUT_YOUR_...` pelos dados do app Firebase de cada
+   plataforma (Android, iOS, Web ou macOS) e por um token público do Mapbox com
+   acesso a mapas, Geocoding e Directions. `config.local.json` é ignorado pelo Git.
+4. Execute `flutter pub get` e
+   `flutter run --dart-define-from-file=config.local.json`.
 
-Sem essas credenciais, a interface pode ser explorada pelo acesso anônimo, mas o
-mapa, as rotas e os relatos reais dependem dos serviços configurados. A busca de
-rotas compara as alternativas oferecidas pelo Mapbox e sinaliza quando uma delas
-passa perto de uma ocorrência ativa; se nenhuma for considerada segura, o app
-desabilita o início da navegação. A aproximação espacial é preliminar e não
-substitui a verificação das condições reais da via.
+Sem credenciais do Firebase, a interface permanece disponível para consulta
+anônima, mas login, publicação e confirmação de relatos ficam indisponíveis. O
+mapa e as rotas dependem do token Mapbox; o clima usa Open-Meteo e é atualizado
+periodicamente. O alerta no mapa é ativado quando há chuva atual ou probabilidade
+de chuva de pelo menos 60% na próxima hora.
 
-Relatos podem incluir foto tirada pela câmera ou escolhida da galeria; o arquivo
-é salvo no bucket público `incident-photos` configurado pelo SQL. O botão de
-navegação acompanha a posição no mapa via GPS. Esta versão ainda não oferece
+O Firebase Storage e a configuração `FIREBASE_STORAGE_BUCKET` são opcionais.
+Sem bucket, fotos não serão anexadas, mas autenticação, relatos e confirmações
+continuam funcionando.
+
+As áreas recorrentes de alagamento são calculadas a partir de pelo menos dois
+relatos históricos de alagamento/enchente localizados a até 300 metros entre si,
+limitados aos 500 relatos mais recentes carregados do Firestore. Isso é um
+indicador colaborativo, não uma previsão ou confirmação de alagamento atual.
+A camada do mapa permite alternar o mapa base, rotas alternativas, o desvio
+selecionado e os pontos críticos. A busca de rotas compara alternativas do
+Mapbox e sinaliza quando uma delas passa perto de uma ocorrência ativa; se
+nenhuma for considerada segura, o app desabilita o início da navegação.
+
+Quando o Firebase Storage estiver configurado, relatos podem incluir foto tirada
+pela câmera ou escolhida da galeria; o arquivo é salvo no caminho
+`incident-photos/{uid}/{id}.jpg`. O botão de navegação acompanha a posição no
+mapa via GPS. Esta versão ainda não oferece
 orientações por voz nem navegação curva a curva.
 
 O MCP do Stitch está configurado localmente em `.vscode/mcp.json`, ignorado pelo

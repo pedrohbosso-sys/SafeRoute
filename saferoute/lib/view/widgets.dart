@@ -51,7 +51,7 @@ class RouteMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (mapboxToken.isEmpty) {
+    if (!mapboxConfigured) {
       return Container(
         color: const Color(0xFFE8F1F2),
         child: const Center(
@@ -83,7 +83,9 @@ class RouteMap extends StatelessWidget {
         ),
       );
     }
-    final choice = controller.routes.isNotEmpty
+    final selectedRouteIsValid =
+        controller.selectedRoute < controller.routes.length;
+    final choice = selectedRouteIsValid
         ? controller.routes[controller.selectedRoute]
         : null;
     return FlutterMap(
@@ -95,19 +97,47 @@ class RouteMap extends StatelessWidget {
         initialZoom: choice == null ? 13 : 12,
       ),
       children: [
-        TileLayer(
-          urlTemplate:
-              'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token=$mapboxToken',
-          userAgentPackageName: 'com.saferoute.saferoute',
-        ),
-        if (choice != null)
+        if (controller.mapLayerVisible)
+          TileLayer(
+            urlTemplate:
+                'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token=$mapboxToken',
+            userAgentPackageName: 'com.saferoute.saferoute',
+          ),
+        if (controller.routesLayerVisible && controller.routes.isNotEmpty)
+          PolylineLayer(
+            polylines: controller.routes
+                .asMap()
+                .entries
+                .where((entry) => entry.key != controller.selectedRoute)
+                .map(
+                  (entry) => Polyline(
+                    points: entry.value.points,
+                    strokeWidth: 4,
+                    color: entry.value.safe ? primary : danger,
+                  ),
+                )
+                .toList(),
+          ),
+        if (selectedRouteIsValid &&
+            choice != null &&
+            controller.routesLayerVisible &&
+            (!choice.safe || !controller.detourLayerVisible))
           PolylineLayer(
             polylines: [
               Polyline(
                 points: choice.points,
                 strokeWidth: 6,
-                color: choice.safe ? safe : danger,
+                color: choice.safe ? primary : danger,
               ),
+            ],
+          ),
+        if (selectedRouteIsValid &&
+            choice != null &&
+            choice.safe &&
+            controller.detourLayerVisible)
+          PolylineLayer(
+            polylines: [
+              Polyline(points: choice.points, strokeWidth: 7, color: safe),
             ],
           ),
         MarkerLayer(
@@ -142,9 +172,67 @@ class RouteMap extends StatelessWidget {
                     ),
                   ),
                 ),
+            if (controller.hotspotsLayerVisible)
+              ...controller.floodHotspots.map(
+                (hotspot) => Marker(
+                  point: hotspot.location,
+                  width: 58,
+                  height: 58,
+                  child: Tooltip(
+                    message:
+                        'Ponto recorrente de alagamento: ${hotspot.reportCount} relatos',
+                    child: const Icon(
+                      Icons.water_damage,
+                      color: Color(0xFF9A5B00),
+                      size: 38,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ],
     );
   }
+}
+
+class MapLayerControls extends StatelessWidget {
+  const MapLayerControls({super.key, required this.controller});
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        FilterChip(
+          label: const Text('Mapa'),
+          avatar: const Icon(Icons.map_outlined, size: 18),
+          selected: controller.mapLayerVisible,
+          onSelected: (_) => controller.toggleMapLayer(),
+        ),
+        const SizedBox(width: 8),
+        FilterChip(
+          label: const Text('Rotas'),
+          avatar: const Icon(Icons.alt_route, size: 18),
+          selected: controller.routesLayerVisible,
+          onSelected: (_) => controller.toggleRoutesLayer(),
+        ),
+        const SizedBox(width: 8),
+        FilterChip(
+          label: const Text('Desvio'),
+          avatar: const Icon(Icons.turn_right, size: 18),
+          selected: controller.detourLayerVisible,
+          onSelected: (_) => controller.toggleDetourLayer(),
+        ),
+        const SizedBox(width: 8),
+        FilterChip(
+          label: const Text('Pontos críticos'),
+          avatar: const Icon(Icons.water_damage_outlined, size: 18),
+          selected: controller.hotspotsLayerVisible,
+          onSelected: (_) => controller.toggleHotspotsLayer(),
+        ),
+      ],
+    ),
+  );
 }

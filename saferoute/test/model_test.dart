@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:saferoute/controller/app_controller.dart';
 import 'package:saferoute/model/ocorrencia.dart';
 
 void main() {
-  test('ocorrência lê chaves numéricas e validações do Supabase', () {
+  test('ocorrência lê IDs numéricos e confirmações', () {
     final item = Ocorrencia.fromJson({
       'id': 12,
       'usuario_id': 'user-uuid',
@@ -26,10 +27,38 @@ void main() {
       ],
     });
 
-    expect(item.id, 12);
-    expect(item.local?.id, 8);
+    expect(item.id, '12');
+    expect(item.local?.id, '8');
     expect(item.gravidade, 3);
     expect(item.confirmadas, 2);
     expect(item.contestadas, 1);
+  });
+
+  test('alerta de chuva considera chuva atual ou probabilidade alta', () {
+    final rainExpected = WeatherSnapshot(
+      temperatureC: 20,
+      precipitationMm: 0,
+      precipitationProbability: 60,
+      weatherCode: 2,
+      observedAt: DateTime.utc(2026, 12, 1),
+    );
+    final dry = WeatherSnapshot(
+      temperatureC: 20,
+      precipitationMm: 0,
+      precipitationProbability: 59,
+      weatherCode: 2,
+      observedAt: DateTime.utc(2026, 12, 1),
+    );
+    final raining = WeatherSnapshot(
+      temperatureC: 20,
+      precipitationMm: 0.1,
+      precipitationProbability: 0,
+      weatherCode: 61,
+      observedAt: DateTime.utc(2026, 12, 1),
+    );
+
+    expect(rainExpected.rainAlert, isTrue);
+    expect(dry.rainAlert, isFalse);
+    expect(raining.rainAlert, isTrue);
   });
 }

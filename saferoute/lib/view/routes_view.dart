@@ -84,6 +84,11 @@ class _RoutesViewState extends State<RoutesView> {
               ),
             ),
           ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: MapLayerControls(controller: controller),
+          ),
           const SizedBox(height: 12),
           Expanded(
             flex: 4,

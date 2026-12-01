@@ -95,6 +95,59 @@ class _MapViewState extends State<MapView> {
                 ),
               ),
               const SizedBox(height: 12),
+              card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      widget.controller.weather?.rainAlert == true
+                          ? Icons.thunderstorm
+                          : Icons.cloud_outlined,
+                      color: widget.controller.weather?.rainAlert == true
+                          ? danger
+                          : primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        widget.controller.weather == null
+                            ? widget.controller.weatherError ??
+                                  (widget.controller.weatherBusy
+                                      ? 'Atualizando clima...'
+                                      : 'Clima indisponível')
+                            : widget.controller.weather!.rainAlert
+                            ? 'Alerta de chuva: ${widget.controller.weather!.precipitationMm.toStringAsFixed(1)} mm agora • ${widget.controller.weather!.precipitationProbability}% na próxima hora'
+                            : '${widget.controller.weather!.description} • ${widget.controller.weather!.temperatureC.toStringAsFixed(0)}°C',
+                        style: TextStyle(
+                          color: widget.controller.weather?.rainAlert == true
+                              ? danger
+                              : ink,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Atualizar clima',
+                      onPressed: widget.controller.weatherBusy
+                          ? null
+                          : widget.controller.refreshWeather,
+                      icon: const Icon(Icons.refresh, size: 20),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              card(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: MapLayerControls(controller: widget.controller),
+              ),
+              const SizedBox(height: 8),
               if (widget.controller.incidents.isNotEmpty)
                 InkWell(
                   onTap: widget.onInfo,
