@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "701104465374",
+    "project_id": "safe-route-985bd",
+    "storage_bucket": "safe-route-985bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701104465374:android:ad803ba338ff5dee5a294f",
+        "android_client_info": {
+          "package_name": "com.saferoute.saferoute"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "701104465374-a9ouuhj67isifhv6a2rhqrgdmms7pqob.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFIAv9YYYYgBi_jml-PaHQnrYNK_wxJW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "701104465374-a9ouuhj67isifhv6a2rhqrgdmms7pqob.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "701104465374-o4es7ib4l311bvimfqlbcu0av9j3plg7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "br.com.otavio"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

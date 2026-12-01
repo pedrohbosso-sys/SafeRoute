@@ -5,24 +5,22 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import 'controller/app_controller.dart';
-import 'firebase_config.dart';
+import 'firebase_options.dart';
 import 'view/app_shell.dart';
 import 'view/login_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final options = firebaseOptionsForCurrentPlatform();
+  final options = DefaultFirebaseOptions.currentPlatform;
   FirebaseAuth? auth;
   FirebaseFirestore? firestore;
   FirebaseStorage? storage;
-  if (options != null) {
-    await Firebase.initializeApp(options: options);
-    auth = FirebaseAuth.instance;
-    firestore = FirebaseFirestore.instance;
-    if (options.storageBucket != null) {
-      storage = FirebaseStorage.instance;
-    }
+  await Firebase.initializeApp(options: options);
+  auth = FirebaseAuth.instance;
+  firestore = FirebaseFirestore.instance;
+  if (options.storageBucket != null) {
+    storage = FirebaseStorage.instance;
   }
 
   runApp(MyApp(auth: auth, firestore: firestore, storage: storage));
