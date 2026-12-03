@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_tab" name="shell-type"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-variant": "#373435",
+          "on-secondary": "#003827",
+          "secondary": "#40efb7",
+          "primary-fixed-dim": "#4cd6fb",
+          "on-secondary-fixed": "#002116",
+          "on-surface-variant": "#bcc9ce",
+          "outline": "#869398",
+          "inverse-primary": "#00677d",
+          "on-primary-fixed": "#001f27",
+          "surface-dim": "#151314",
+          "inverse-surface": "#e8e1e2",
+          "surface-container": "#211f20",
+          "secondary-fixed": "#54fdc4",
+          "error-container": "#93000a",
+          "surface": "#151314",
+          "surface-container-low": "#1d1b1c",
+          "on-tertiary-fixed": "#410007",
+          "surface-tint": "#4cd6fb",
+          "primary-container": "#00b4d8",
+          "on-surface": "#e8e1e2",
+          "on-primary-container": "#00414f",
+          "surface-container-highest": "#373435",
+          "on-background": "#e8e1e2",
+          "on-secondary-fixed-variant": "#00513b",
+          "tertiary-container": "#ff7e7e",
+          "on-error-container": "#ffdad6",
+          "on-error": "#690005",
+          "on-secondary-container": "#00543d",
+          "tertiary-fixed": "#ffdad8",
+          "surface-bright": "#3c3839",
+          "tertiary": "#ffb3b1",
+          "secondary-fixed-dim": "#27e0a9",
+          "surface-container-lowest": "#100e0f",
+          "on-primary": "#003642",
+          "secondary-container": "#00d29c",
+          "on-tertiary-container": "#7c0016",
+          "on-tertiary-fixed-variant": "#92001c",
+          "on-tertiary": "#680011",
+          "primary-fixed": "#b3ebff",
+          "tertiary-fixed-dim": "#ffb3b1",
+          "inverse-on-surface": "#333031",
+          "background": "#151314",
+          "outline-variant": "#3d494d",
+          "on-primary-fixed-variant": "#004e5f",
+          "error": "#ffb4ab",
+          "surface-container-high": "#2c292a",
+          "primary": "#4cd6fb"
+        },
+        borderRadius: {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        spacing: {
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "gutter": "1rem",
+          "space-md": "1rem",
+          "space-lg": "1.5rem",
+          "space-sm": "0.5rem",
+          "margin": "1rem"
+        },
+        fontFamily: {
+          "headline-xl-mobile": ["Plus Jakarta Sans"],
+          "headline-xl": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "label-sm": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Plus Jakarta Sans"],
+          "headline-sm": ["Plus Jakarta Sans"]
+        },
+        fontSize: {
+          "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+          "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+          "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+          "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+          "headline-sm": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+        }
+      }
+    }
+  };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background-color: #151314;
+      }
+      body {
+        overscroll-behavior: none;
+        min-height: max(884px, 100dvh);
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<!-- Header Fixo SafeRoute com Badge Proteção Ativa e Avatar -->
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+<div class="h-16 px-margin flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<img alt="SafeRoute Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDp4bL66gQLtEA30TmHYbWdlH8alvJn0OobJqbFUycV9Q4R__-TYFbaun1RRVNdLlARQIlf12qsGEpE58zX3uM0AWtDsbQxroc2Wq_6rtq6H70bBYG-qkba3AHpOgWvNi4Z9mMjndKzyaMo1C203ajbhf3lmKVvMoaWdanvJWCusrd1iqLhL5E5EytSDuFbtnwzmy5l9UvAJIp0m8XZiMXUlsTrtF5BMQxbRDPVuthe"/>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/15 text-secondary border border-secondary/30">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary select-none font-bold">Proteção Ativa</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-md text-label-md text-on-surface-variant truncate hidden sm:inline-block">Saferoute   Comunidade E Colaboradores</span>
+<div class="w-10 h-10 rounded-full flex items-center justify-center p-0.5 ring-1 ring-outline-variant/40 hover:ring-primary/60 transition-all">
+<img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEMlQmXhmao6gr2sNPlUuYCertX7AvuhoAGWkmfaFcQt2BEFmKZ74OyhxBmrEiUsynFylksAF26qaD6oStS79m62IvHUWYHFhvJ015lRgmXdz9wiiroD7pHT_TfbLiT2k9tYmMql7lupRqDbe-T8wMbWvUUIJNN2SuCudWsAy2o_FEw51egAjvk7qM7apc1pLqfYKcREC46E5D--3kaOiGZdUyqAa9glo3k4BqocotOnowWO-dzxle5y8co2_rWg"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Conteúdo Principal Dinâmico -->
+<main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen">
+<div class="flex flex-col w-full px-margin pb-28 space-y-space-md">
+<!-- Header de Status Comunitário & Rede de Vizinhos -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          Segurança Colaborativa
+        </span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight mt-0.5">
+          Rede Sentinela Ativa
+        </h1>
+</div>
+<!-- Botão Config / Filtro Notificações -->
+<button class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</button>
+</div>
+<!-- Status Overview Card (Tactical Bento) -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-md space-y-space-sm relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-28 h-28 bg-primary/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">cell_tower</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold">1.842</span>
+<span class="inline-flex h-2 w-2 rounded-full bg-secondary"></span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sentinelas ativos no perímetro (1.2 km)</p>
+</div>
+</div>
+<div class="bg-surface-container-highest px-2.5 py-1.5 rounded-lg flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified_user</span>
+            98%
+          </span>
+<span class="font-label-sm text-[9px] text-on-surface-variant uppercase tracking-wider">Confiabilidade</span>
+</div>
+</div>
+<!-- Barra de Pulso e Ação Rápida -->
+<div class="pt-1 flex items-center gap-space-sm">
+<button class="flex-1 h-12 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-transform font-bold" id="btnNovoAlerta">
+<span class="material-symbols-outlined text-[20px]">add_alert</span>
+          Criar Alerta Rápido
+        </button>
+<button class="h-12 w-12 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center active:scale-95 transition-transform" title="Sincronizar Alertas">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Filtros Horizontais com Rolagem Suave -->
+<section class="-mx-margin px-margin overflow-x-auto no-scrollbar py-1">
+<div class="flex items-center gap-2 w-max">
+<button class="filter-chip px-3.5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">dynamic_feed</span>
+        Todos os Alertas
+      </button>
+<button class="filter-chip px-3.5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">fmd_bad</span>
+        Urgentes / SOS
+      </button>
+<button class="filter-chip px-3.5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">lightbulb</span>
+        Iluminação &amp; Infra
+      </button>
+<button class="filter-chip px-3.5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+        Suspeitas &amp; Furtos
+      </button>
+<button class="filter-chip px-3.5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">diversity_3</span>
+        Grupos de Bairro
+      </button>
+</div>
+</section>
+<!-- Feed de Ocorrências e Alertas Comunitários -->
+<section class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between px-0.5">
+<h2 class="font-label-lg text-label-lg text-on-surface-variant font-semibold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+        Ocorrências em Tempo Real
+      </h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">São Paulo, SP</span>
+</div>
+<!-- CARD 1: Alerta Urgente / Risco Alto -->
+<article class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Faixa lateral esquerda indicativa de alta criticidade -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
+<!-- Topo do Card: Badge de Criticidade e Tempo -->
+<div class="flex items-start justify-between gap-2 pl-1.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold tracking-wide uppercase">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+          Urgente • Risco Alto
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">history</span>
+          Há 4 min
+        </span>
+</div>
+<!-- Identificação do Sentinela -->
+<div class="flex items-center justify-between pl-1.5 pt-0.5">
+<div class="flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-full object-cover shadow-sm" data-alt="Avatar de um homem de meia-idade vestindo jaqueta esportiva reflexiva e olhar atento em ambiente urbano noturno em São Paulo, iluminação cinematográfica com tons ciano e âmbar escuro" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCqgx8oMVvoNhY67mYGfZpnULinqwjVAXMZuys_ASt5BojAABTDc-UA09IJ-aVwQ0zHzwyaJOpVqda72jr8bG8MnHB1Z5quRaTRJ37BLnROjNvlwPnp-wChkhxeE3WNXNAS0UDIXVLSLp5jd0m92A-vSPsa1P0-j2hqiZV94EeF_C9xBwjj9giFGHkt9lkswW6sXmOTUCO7qX7D-ol4VBW6sIBVdHWSrbD3t301Y0"/>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Carlos M.</span>
+<span class="inline-flex items-center text-primary" title="Sentinela Ouro">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Sentinela Ouro • 48 colaborações</p>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Localização Geográfica do Alerta -->
+<div class="pl-1.5 flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[15px]">location_on</span>
+<span class="font-label-md text-label-md font-medium">R. Augusta próximo à Consolação</span>
+</div>
+<!-- Descrição da Ocorrência -->
+<p class="pl-1.5 font-body-md text-body-md text-on-surface leading-snug">
+        Falta de iluminação em dois quarteirões consecutivos e movimentação suspeita observada na calçada leste. Evitem travessia a pé sozinhos.
+      </p>
+<!-- Miniatura de Mapa Tático com data-location -->
+<div class="pl-1.5">
+<div class="w-full h-28 bg-surface-container-highest rounded-lg relative overflow-hidden shadow-inner flex items-end p-2.5" data-location="Rua Augusta com Consolação, São Paulo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAT-hM4u24bCWYj5cyKlf57X68e5_YLVexGQWM6u1PC8IxS5f161olV4-ZdBZ41gBiz7JzbVnsY6vVOjORyMTCYQTWQxt_aOiwlsJWERlv4oMolKNfnr28wAolJ8F1f0ddQMwFW8oRZTE4CJaXGagdJJn6zDlQ7HcuvrR9Rpg-FFCBtpfHoVan2OJ-yprq6SZ23Ana-SMJmhFnFeYia10W64xupSazcph1T8xDcEik')">
+<div class="bg-surface-container-lowest/80 backdrop-blur-md px-2.5 py-1 rounded-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-error">priority_high</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Raio de cautela: 150m</span>
+</div>
+</div>
+</div>
+<!-- Ações Comunitárias Interativas -->
+<div class="pl-1.5 pt-1 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<!-- Confirmar Alerta (Interativo) -->
+<button class="action-confirm flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface active:scale-95 transition-all" data-count="34">
+<span class="material-symbols-outlined text-[16px] text-error">thumb_up</span>
+<span class="font-semibold count-label">34</span>
+<span class="font-label-sm text-label-sm hidden sm:inline">Confirmam</span>
+</button>
+<!-- Já Normalizou -->
+<button class="action-resolve flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant active:scale-95 transition-all" data-count="3">
+<span class="material-symbols-outlined text-[16px] text-secondary">task_alt</span>
+<span class="count-label">3</span>
+<span class="font-label-sm text-label-sm">Normalizou</span>
+</button>
+<!-- Comentários -->
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-surface-container-high text-on-surface-variant active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
+<span>12</span>
+</button>
+<!-- Compartilhar -->
+<button class="p-1.5 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: Alerta Positivo / Infraestrutura & Presença Policial -->
+<article class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Indicador verde/segurança na lateral -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+<!-- Topo do Card -->
+<div class="flex items-start justify-between gap-2 pl-1.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold tracking-wide uppercase">
+<span class="material-symbols-outlined text-[14px]">local_police</span>
+          Segurança • Presença Policial
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">history</span>
+          Há 22 min
+        </span>
+</div>
+<!-- Autor -->
+<div class="flex items-center justify-between pl-1.5 pt-0.5">
+<div class="flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-full object-cover shadow-sm" data-alt="Retrato de rosto de jovem mulher brasileira com cabelos cacheados e sorriso tranquilo sob luzes noturnas de avenida movimentada, fotografia realista com paleta escura e acentos ciano" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdd5FHYZxzOlOICn2rYM9U2owzrTfs5Ywrp-tHIXqGe8A4eq3BDAZ2SThEcseW9dep0Tvc_jQihQg92O7gl5DpEHAkPVVaOaHqoiYUe0KXUr8qBVGSqK6C-Ub5MXuGFwYcxU1TcHTjOtns6k3i7-mrgK97k9YDzmfxhAx-3UZhJLDkpTPV5pgIsGIlFmUuGf__tKD_z8TeHyDfaRUC1m7nMJSDUWR80U_GijjwnXc"/>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Mariana S.</span>
+<span class="material-symbols-outlined text-[15px] text-secondary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Sentinela Verificada • Bairro Jardins</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest font-label-sm text-[10px] text-secondary font-bold uppercase">
+          Rota Segura
+        </span>
+</div>
+<!-- Local -->
+<div class="pl-1.5 flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[15px]">pin_drop</span>
+<span class="font-label-md text-label-md font-medium">Av. Paulista, 1500 (Vão do Masp)</span>
+</div>
+<!-- Relato -->
+<p class="pl-1.5 font-body-md text-body-md text-on-surface leading-snug">
+        Policiamento ostensivo reforçado com duas viaturas posicionadas na calçada em frente ao Masp. Travessia livre e movimentação tranquila de pedestres.
+      </p>
+<!-- Mini Banner Informativo -->
+<div class="pl-1.5">
+<div class="bg-surface-container-high rounded-lg p-2.5 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">shield</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Corredor Monitorado Ativo</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Iluminação 100% e câmeras do SmartSampa ativas</p>
+</div>
+</div>
+</div>
+<!-- Ações Comunitárias -->
+<div class="pl-1.5 pt-1 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<button class="action-confirm flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-secondary active:scale-95 transition-all" data-count="58">
+<span class="material-symbols-outlined text-[16px] text-secondary">security</span>
+<span class="font-semibold count-label">58</span>
+<span class="font-label-sm text-label-sm hidden sm:inline">Atestam seguro</span>
+</button>
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
+<span>8</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-[16px]">turn_sharp_right</span>
+<span class="font-label-sm text-label-sm font-semibold">Usar nesta Rota</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: Alerta Preventivo / Infraestrutura -->
+<article class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Indicador Âmbar/Atenção lateral -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-container"></div>
+<!-- Topo do Card -->
+<div class="flex items-start justify-between gap-2 pl-1.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm font-bold tracking-wide uppercase">
+<span class="material-symbols-outlined text-[14px]">electrical_services</span>
+          Atenção • Fiação Caída
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">history</span>
+          Há 1h
+        </span>
+</div>
+<!-- Autor & Local -->
+<div class="pl-1.5 pt-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Guilherme B.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Enel Notificada #4891</span>
+</div>
+<div class="flex items-center gap-1 text-primary mt-0.5">
+<span class="material-symbols-outlined text-[15px]">location_on</span>
+<span class="font-label-md text-label-md font-medium">Cruzamento Bela Cintra x Santos</span>
+</div>
+</div>
+<!-- Descrição -->
+<p class="pl-1.5 font-body-md text-body-md text-on-surface leading-snug">
+        Fios partidos pendurados na calçada após temporal. Risco de choque e bloqueio parcial para cadeirantes e pedestres na esquina.
+      </p>
+<!-- Ações Comunitárias -->
+<div class="pl-1.5 pt-1 flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<button class="action-confirm flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface active:scale-95 transition-all" data-count="19">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span class="font-semibold count-label">19</span>
+<span class="font-label-sm text-label-sm">Confirmaram</span>
+</button>
+<button class="action-resolve flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant active:scale-95 transition-all" data-count="1">
+<span class="material-symbols-outlined text-[16px]">build</span>
+<span class="count-label">1</span>
+<span class="font-label-sm text-label-sm">Reparo no local</span>
+</button>
+<button class="p-1.5 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+</div>
+</article>
+</section>
+<!-- Seção: Grupos de Vigilância & Vizinhos Protegidos -->
+<section class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative overflow-hidden mt-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">groups_3</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Grupos de Vigilância</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Canais de apoio e monitoramento compartilhado</p>
+</div>
+</div>
+<button class="text-primary hover:underline font-label-sm text-label-sm font-semibold">Ver Todos</button>
+</div>
+<!-- Lista de Canais Locais -->
+<div class="space-y-2 pt-1">
+<!-- Canal 1 -->
+<div class="bg-surface-container-high p-3 rounded-lg flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">explore_nearby</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Vizinhos Seguros - Consolação</h4>
+<span class="inline-flex w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">420 membros • 18 online agora</p>
+</div>
+</div>
+<button class="join-btn px-3 py-1.5 rounded-full bg-primary/15 text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-bold active:scale-95 transition-all flex-shrink-0">
+          Entrar
+        </button>
+</div>
+<!-- Canal 2 -->
+<div class="bg-surface-container-high p-3 rounded-lg flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">bedtime</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Sentinelas Noturnos - Bela Vista</h4>
+<span class="inline-flex w-2 h-2 rounded-full bg-primary animate-ping"></span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">289 membros • Ronda colaborativa ativa</p>
+</div>
+</div>
+<button class="join-btn px-3 py-1.5 rounded-full bg-primary/15 text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-bold active:scale-95 transition-all flex-shrink-0">
+          Entrar
+        </button>
+</div>
+</div>
+<!-- CTA de Adicionar Rede de Confiança -->
+<div class="pt-2">
+<button class="w-full h-11 rounded-lg bg-surface-container-highest hover:bg-surface-bright text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-2 active:scale-98 transition-all">
+<span class="material-symbols-outlined text-[18px] text-primary">person_add</span>
+        Conectar Contatos de Emergência
+      </button>
+</div>
+</section>
+<!-- Modal Interativo Flutuante para Registro de Alerta (Oculto inicialmente) -->
+<div class="fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-md hidden items-end justify-center p-4" id="modalCriarAlerta">
+<div class="bg-surface-container w-full max-w-md rounded-2xl p-space-md shadow-2xl flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">add_location_alt</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Novo Alerta de Bairro</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant" id="btnFecharModal">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Seu relato será transmitido em tempo real para os 1.842 sentinelas conectados no seu perímetro.</p>
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Tipo de Ocorrência</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="tipo-opcao p-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-error text-[18px]">crisis_alert</span>
+            Suspeita / Perigo
+          </button>
+<button class="tipo-opcao p-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-tertiary text-[18px]">light_off</span>
+            Sem Iluminação
+          </button>
+<button class="tipo-opcao p-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-primary text-[18px]">warning</span>
+            Obstrução / Fios
+          </button>
+<button class="tipo-opcao p-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 hover:bg-secondary/20 transition-colors">
+<span class="material-symbols-outlined text-secondary text-[18px]">security</span>
+            Ponto Seguro
+          </button>
+</div>
+</div>
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Detalhes rápidos</label>
+<textarea class="w-full rounded-lg bg-surface-container-high p-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Ex: Iluminação fraca próximo à farmácia, presença de pedestres..." rows="3"></textarea>
+</div>
+<button class="w-full h-12 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 mt-1 shadow-lg active:scale-95 transition-all" id="btnPublicarAlerta">
+<span class="material-symbols-outlined text-[20px]">send</span>
+        Transmitir para Sentinelas
+      </button>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interações táteis e dinâmicas da tela de comunidade
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Contador interativo de confirmações
+    const confirmButtons = document.querySelectorAll('.action-confirm, .action-resolve');
+    confirmButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const countSpan = this.querySelector('.count-label');
+        if (!countSpan) return;
+        
+        let current = parseInt(this.getAttribute('data-count') || countSpan.innerText, 10);
+        const isActive = this.getAttribute('data-active') === 'true';
+
+        if (!isActive) {
+          current += 1;
+          this.setAttribute('data-active', 'true');
+          this.classList.add('bg-primary/20', 'text-primary');
+        } else {
+          current -= 1;
+          this.removeAttribute('data-active');
+          this.classList.remove('bg-primary/20', 'text-primary');
+        }
+
+        this.setAttribute('data-count', current);
+        countSpan.innerText = current;
+
+        // Feedback de toque
+        this.style.transform = 'scale(1.08)';
+        setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
+      });
+    });
+
+    // 2. Chips de Filtro
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        chips.forEach(c => {
+          c.classList.remove('bg-primary', 'text-on-primary');
+          c.classList.add('bg-surface-container-high', 'text-on-surface-variant');
+        });
+        this.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+        this.classList.add('bg-primary', 'text-on-primary');
+      });
+    });
+
+    // 3. Botões de Entrar em Grupo
+    const joinButtons = document.querySelectorAll('.join-btn');
+    joinButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const isJoined = this.getAttribute('data-joined') === 'true';
+        if (!isJoined) {
+          this.setAttribute('data-joined', 'true');
+          this.innerText = 'Participando';
+          this.classList.remove('bg-primary/15', 'text-primary');
+          this.classList.add('bg-secondary-container/20', 'text-secondary');
+        } else {
+          this.removeAttribute('data-joined');
+          this.innerText = 'Entrar';
+          this.classList.remove('bg-secondary-container/20', 'text-secondary');
+          this.classList.add('bg-primary/15', 'text-primary');
+        }
+      });
+    });
+
+    // 4. Modal de Novo Alerta
+    const btnNovoAlerta = document.getElementById('btnNovoAlerta');
+    const modal = document.getElementById('modalCriarAlerta');
+    const btnFecharModal = document.getElementById('btnFecharModal');
+    const btnPublicarAlerta = document.getElementById('btnPublicarAlerta');
+
+    if (btnNovoAlerta && modal && btnFecharModal) {
+      btnNovoAlerta.addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      const fechar = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btnFecharModal.addEventListener('click', fechar);
+
+      if (btnPublicarAlerta) {
+        btnPublicarAlerta.addEventListener('click', () => {
+          btnPublicarAlerta.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">sync</span> Transmitindo...';
+          setTimeout(() => {
+            btnPublicarAlerta.innerHTML = '<span class="material-symbols-outlined text-[20px]">done</span> Publicado com Sucesso!';
+            setTimeout(() => {
+              fechar();
+              btnPublicarAlerta.innerHTML = '<span class="material-symbols-outlined text-[20px]">send</span> Transmitir para Sentinelas';
+            }, 800);
+          }, 600);
+        });
+      }
+    }
+  });
+</script>
+</main>
+<!-- Barra Inferior Tática com Aba Comunidade em Destaque Ciano e SOS Flutuante Central -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-8px_32px_rgba(0,0,0,0.65)]" data-active-classes="text-primary [&amp;_span.material-symbols-outlined]:text-primary [&amp;_span.material-symbols-outlined]:drop-shadow-[0_0_10px_rgba(76,214,251,0.7)] font-semibold">
+<div class="flex justify-around items-center h-20 px-space-xs">
+<!-- Tab Rotas -->
+<a class="flex flex-col items-center justify-center gap-space-xs w-16 h-14 text-on-surface-variant transition-colors hover:text-on-surface" data-path="rotas" href="#">
+<span class="material-symbols-outlined text-[24px]">alt_route</span>
+<span class="font-label-sm text-label-sm tracking-tight">Rotas</span>
+</a>
+<!-- Tab Mapa Calor -->
+<a class="flex flex-col items-center justify-center gap-space-xs w-16 h-14 text-on-surface-variant transition-colors hover:text-on-surface" data-path="mapa-de-calor" href="#">
+<span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+<span class="font-label-sm text-label-sm tracking-tight">Mapa Calor</span>
+</a>
+<!-- Botão Central de Emergência SOS Flutuante Vermelho -->
+<a class="flex flex-col items-center justify-center -mt-6 group" data-path="botao-sos" href="#">
+<div class="w-14 h-14 rounded-full bg-error-container text-on-error flex items-center justify-center shadow-[0_0_24px_rgba(230,57,70,0.55)] group-hover:scale-105 transition-transform active:scale-95 border-2 border-tertiary-container/30">
+<span class="material-symbols-outlined text-[28px] font-bold">emergency</span>
+</div>
+<span class="font-label-sm text-label-sm text-error mt-1 tracking-tight font-bold">SOS</span>
+</a>
+<!-- Tab Comunidade (Ativa/Destacada em Ciano #00b4d8 / text-primary) -->
+<a class="flex flex-col items-center justify-center gap-space-xs w-16 h-14 text-primary transition-colors" data-path="comunidade" href="#">
+<span class="material-symbols-outlined text-[24px] text-primary drop-shadow-[0_0_10px_rgba(0,180,216,0.7)]">groups</span>
+<span class="font-label-sm text-label-sm tracking-tight font-bold text-primary">Comunidade</span>
+</a>
+<!-- Tab Perfil -->
+<a class="flex flex-col items-center justify-center gap-space-xs w-16 h-14 text-on-surface-variant transition-colors hover:text-on-surface" data-path="perfil" href="#">
+<span class="material-symbols-outlined text-[24px]">person</span>
+<span class="font-label-sm text-label-sm tracking-tight">Perfil</span>
+</a>
+</div>
+</nav>
+</body></html>

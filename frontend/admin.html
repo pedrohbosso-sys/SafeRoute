@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeRoute Web Admin — Gestão de Alagamentos &amp; Defesa Civil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="dark-mode min-h-screen flex flex-col md:flex-row sr-surface antialiased">
+  <div id="admin-announcer" class="sr-only" aria-live="polite"></div>
+
+  <!-- Sidebar Web -->
+  <aside class="w-full md:w-64 sr-card border-b md:border-b-0 md:border-r flex flex-col justify-between flex-shrink-0">
+    <div>
+      <div class="p-5 border-b border-slate-700/50 flex items-center justify-between md:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A5C6B] to-[#00B4D8] text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">water_drop</span>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold leading-tight">SafeRoute Web</h1>
+            <p class="text-[11px] text-[#4cd6fb] font-semibold">Gestão &amp; Defesa Civil</p>
+          </div>
+        </div>
+        <a href="/index.html" class="md:hidden px-3 py-1.5 rounded-full sr-btn-primary text-xs font-bold">App Mobile</a>
+      </div>
+
+      <nav class="p-3 flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar" aria-label="Menu Administrativo">
+        <button type="button" data-admin-tab="chronic" class="admin-nav-btn touch-target flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold sr-btn-primary whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">flood</span>
+          <span>Locais Crônicos (Mobile)</span>
+        </button>
+        <button type="button" data-admin-tab="moderation" class="admin-nav-btn touch-target flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold sr-card-alt whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">fact_check</span>
+          <span>Moderação Tempo Real</span>
+        </button>
+        <button type="button" data-admin-tab="weather" class="admin-nav-btn touch-target flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold sr-card-alt whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">thunderstorm</span>
+          <span>Clima &amp; Alertas Chuva</span>
+        </button>
+        <button type="button" data-admin-tab="history" class="admin-nav-btn touch-target flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold sr-card-alt whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]">history</span>
+          <span>Histórico por Local</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="hidden md:block p-4 border-t border-slate-700/50 space-y-2.5">
+      <div class="flex items-center justify-between text-xs">
+        <span class="sr-text-muted">Acessibilidade:</span>
+        <div class="flex gap-1">
+          <button type="button" id="admin-theme-dark" class="px-2 py-1 rounded sr-card-alt text-[10px] font-bold">Escuro</button>
+          <button type="button" id="admin-theme-contrast" class="px-2 py-1 rounded sr-card-alt text-[10px] font-bold">Contraste</button>
+        </div>
+      </div>
+      <a href="/index.html" class="touch-target w-full py-2.5 rounded-xl sr-btn-primary text-xs font-extrabold flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px]">smartphone</span>
+        <span>Abrir App Mobile</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
+    <!-- Topbar -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold">Painel Regional — Americana, SBO, Nova Odessa e Sumaré</h2>
+        <p class="text-xs sr-text-muted">Cadastros realizados aqui são sincronizados imediatamente com o App Mobile SafeRoute.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          API Sincronizada
+        </span>
+      </div>
+    </header>
+
+    <!-- Cards de Métricas -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="sr-card rounded-2xl p-4">
+        <p class="text-xs sr-text-muted font-semibold">Locais Crônicos Ativos</p>
+        <p id="kpi-chronic" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+      </div>
+      <div class="sr-card rounded-2xl p-4">
+        <p class="text-xs sr-text-muted font-semibold">Ocorrências Ativas</p>
+        <p id="kpi-occurrences" class="text-2xl font-extrabold text-red-400 mt-1">0</p>
+      </div>
+      <div class="sr-card rounded-2xl p-4">
+        <p class="text-xs sr-text-muted font-semibold">Alertas de Chuva</p>
+        <p id="kpi-rain" class="text-2xl font-extrabold text-[#4cd6fb] mt-1">0</p>
+      </div>
+      <div class="sr-card rounded-2xl p-4">
+        <p class="text-xs sr-text-muted font-semibold">Municípios Monitorados</p>
+        <p class="text-2xl font-extrabold text-emerald-400 mt-1">4</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 1: GESTÃO DE LOCAIS CRÔNICOS DE ALAGAMENTO (WEB -> APP) -->
+    <!-- ========================================================== -->
+    <section id="panel-chronic" class="space-y-4">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Formulário de Cadastro de Local Crônico -->
+        <form id="form-chronic" class="xl:col-span-5 sr-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-amber-400 text-[20px]">add_location_alt</span>
+              <span id="chronic-form-title">Cadastrar Local Crônico (Base Real / Notícias)</span>
+            </h3>
+            <button type="button" id="btn-reset-chronic" class="hidden text-xs text-[#4cd6fb] font-bold">Cancelar edição</button>
+          </div>
+          <input type="hidden" id="chronic-id" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="chronic-city" class="block text-[11px] font-bold mb-1">Município</label>
+              <select id="chronic-city" class="w-full h-10 px-2.5 rounded-xl sr-card-alt text-xs font-semibold">
+                <option value="Americana">Americana</option>
+                <option value="Santa Bárbara d'Oeste">Santa Bárbara d'Oeste</option>
+                <option value="Nova Odessa">Nova Odessa</option>
+                <option value="Sumaré">Sumaré</option>
+              </select>
+            </div>
+            <div>
+              <label for="chronic-risk" class="block text-[11px] font-bold mb-1">Nível de Risco Histórico</label>
+              <select id="chronic-risk" class="w-full h-10 px-2.5 rounded-xl sr-card-alt text-xs font-semibold">
+                <option value="critico">Crítico</option>
+                <option value="alto">Alto</option>
+                <option value="moderado">Moderado</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="chronic-name" class="block text-[11px] font-bold mb-1">Nome da Via / Trecho</label>
+            <input id="chronic-name" type="text" required placeholder="Ex: Av. Paschoal Ardito (São Vito)" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="chronic-bairro" class="block text-[11px] font-bold mb-1">Bairro / Bacia</label>
+              <input id="chronic-bairro" type="text" placeholder="Ex: Ribeirão Quilombo" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+            </div>
+            <div>
+              <label for="chronic-freq" class="block text-[11px] font-bold mb-1">Ocorrências/ano (estim.)</label>
+              <input id="chronic-freq" type="number" min="1" max="100" value="8" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Clique no mapa para definir Latitude e Longitude</label>
+            <div id="admin-chronic-map" class="w-full h-44 rounded-xl overflow-hidden bg-slate-900"></div>
+            <div class="grid grid-cols-3 gap-2 mt-2">
+              <input id="chronic-lat" type="number" step="any" required value="-22.7391" aria-label="Latitude" class="h-9 px-2 rounded-lg sr-card-alt text-xs" />
+              <input id="chronic-lng" type="number" step="any" required value="-47.3314" aria-label="Longitude" class="h-9 px-2 rounded-lg sr-card-alt text-xs" />
+              <input id="chronic-radius" type="number" min="50" max="500" value="140" title="Raio em metros" aria-label="Raio em metros" class="h-9 px-2 rounded-lg sr-card-alt text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label for="chronic-cause" class="block text-[11px] font-bold mb-1">Causa Principal / Detalhes Técnicos</label>
+            <textarea id="chronic-cause" rows="2" required placeholder="Ex: Acúmulo de água pluvial após chuvas intensas..." class="w-full p-2.5 rounded-xl sr-card-alt text-xs"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="chronic-source" class="block text-[11px] font-bold mb-1">Fonte / Notícia Real</label>
+              <input id="chronic-source" type="text" required placeholder="Ex: Prefeitura de Americana #37074" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+            </div>
+            <div>
+              <label for="chronic-link" class="block text-[11px] font-bold mb-1">Link da Notícia / Decreto</label>
+              <input id="chronic-link" type="url" placeholder="https://..." class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+            </div>
+          </div>
+
+          <button type="submit" class="touch-target w-full py-3 rounded-xl sr-btn-primary text-xs font-extrabold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">publish</span>
+            <span>Salvar e Publicar no Mobile</span>
+          </button>
+        </form>
+
+        <!-- Lista de Locais Crônicos Cadastrados -->
+        <div class="xl:col-span-7 sr-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold">Locais com Maior Incidência de Alagamentos</h3>
+            <select id="filter-chronic-city" class="h-9 px-3 rounded-xl sr-card-alt text-xs font-semibold">
+              <option value="Todas">Todas as cidades</option>
+              <option value="Americana">Americana</option>
+              <option value="Santa Bárbara d'Oeste">Santa Bárbara d'Oeste</option>
+              <option value="Nova Odessa">Nova Odessa</option>
+              <option value="Sumaré">Sumaré</option>
+            </select>
+          </div>
+          <div id="admin-chronic-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 2: MODERAÇÃO DE OCORRÊNCIAS EM TEMPO REAL              -->
+    <!-- ========================================================== -->
+    <section id="panel-moderation" class="hidden space-y-4">
+      <div class="sr-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold">Ocorrências Colaborativas Reportadas pelo Mobile</h3>
+          <div class="flex gap-2">
+            <input id="mod-search" type="search" placeholder="Filtrar por cidade, via ou tipo..." class="h-9 px-3 rounded-xl sr-card-alt text-xs w-64" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700/60 sr-text-muted uppercase text-[10px]">
+                <th class="p-3">Tipo</th>
+                <th class="p-3">Cidade &amp; Local</th>
+                <th class="p-3">Colaborador</th>
+                <th class="p-3">Votos / Denúncias</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="admin-mod-tbody" class="divide-y divide-slate-700/40"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 3: CLIMA & SISTEMA DE ALERTAS DE CHUVA                 -->
+    <!-- ========================================================== -->
+    <section id="panel-weather" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <form id="form-rain-alert" class="lg:col-span-5 sr-card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#4cd6fb]">campaign</span>
+            <span>Emitir Alerta de Sistema de Chuvas (Mobile)</span>
+          </h3>
+          <div>
+            <label for="rain-city" class="block text-[11px] font-bold mb-1">Abrangência</label>
+            <select id="rain-city" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs font-semibold">
+              <option value="Todas as cidades (Americana, SBO, Nova Odessa e Sumaré)">Toda a Região (4 cidades)</option>
+              <option value="Americana">Americana</option>
+              <option value="Santa Bárbara d'Oeste">Santa Bárbara d'Oeste</option>
+              <option value="Nova Odessa">Nova Odessa</option>
+              <option value="Sumaré">Sumaré</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="rain-level" class="block text-[11px] font-bold mb-1">Nível</label>
+              <select id="rain-level" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs font-semibold">
+                <option value="atencao">Atenção</option>
+                <option value="alerta" selected>Alerta</option>
+                <option value="emergencia">Emergência</option>
+              </select>
+            </div>
+            <div>
+              <label for="rain-mm" class="block text-[11px] font-bold mb-1">Precipitação (mm/h)</label>
+              <input id="rain-mm" type="number" value="45" min="1" max="300" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+            </div>
+          </div>
+          <div>
+            <label for="rain-title" class="block text-[11px] font-bold mb-1">Título do Alerta</label>
+            <input id="rain-title" type="text" required value="Alerta CEMADEN: Chuva Intensa na Bacia do Ribeirão Quilombo" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+          </div>
+          <div>
+            <label for="rain-msg" class="block text-[11px] font-bold mb-1">Orientação aos Motoristas</label>
+            <textarea id="rain-msg" rows="2" required class="w-full p-2.5 rounded-xl sr-card-alt text-xs">Evite Av. Bandeirantes, Ponte Roldão Jorge Ferreira, Pescoço da Égua e Vila Diva nas próximas 2 horas.</textarea>
+          </div>
+          <button type="submit" class="touch-target w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">
+            Publicar Alerta de Chuva no Mobile
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="sr-card rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold">Alertas de Chuva Ativos</h3>
+            <div id="admin-rain-alerts-list" class="space-y-2"></div>
+          </div>
+          <div class="sr-card rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold">Previsão Atual via API de Clima (Open-Meteo)</h3>
+            <div id="admin-weather-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABA 4: HISTÓRICO CONSOLIDADO POR LOCAL (RF19)              -->
+    <!-- ========================================================== -->
+    <section id="panel-history" class="hidden sr-card rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-extrabold">Histórico de Ocorrências por Local (DER: HISTORICO_OCORRENCIAS)</h3>
+      <div id="admin-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <div id="admin-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-cyan-400/40"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/admin-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "nome": "Carlos Silva",
+      "email": "motorista@saferoute.com.br",
+      "senha": "b1b070ee64099b67a470907b7473024c2ac4f1c1fa641d3c5ed169519af31f57",
+      "endereco": "Centro, Americana - SP",
+      "cargo": "motorista",
+      "acessibilidadePcd": false,
+      "pontos": 1480,
+      "createdAt": "2026-11-01T14:15:04.508Z"
+    },
+    {
+      "id": 2,
+      "nome": "Gestor Defesa Civil",
+      "email": "admin@saferoute.com.br",
+      "senha": "233d4814c9f7e55b1f612ef474ad31992a5bc888faa14049a7efaca2ba28dc63",
+      "endereco": "Paço Municipal, Americana - SP",
+      "cargo": "admin",
+      "acessibilidadePcd": false,
+      "pontos": 5000,
+      "createdAt": "2026-10-02T14:15:04.508Z"
+    },
+    {
+      "id": 3,
+      "nome": "Mariana Siqueira",
+      "email": "mariana@saferoute.com.br",
+      "senha": "b1b070ee64099b67a470907b7473024c2ac4f1c1fa641d3c5ed169519af31f57",
+      "endereco": "Vila Sartori, Santa Bárbara d'Oeste - SP",
+      "cargo": "motorista",
+      "acessibilidadePcd": true,
+      "pontos": 1980,
+      "createdAt": "2026-11-11T14:15:04.508Z"
+    }
+  ],
+  "chronicSpots": [
+    {
+      "id": 1,
+      "cidade": "Americana",
+      "nomeTrecho": "Avenida Bandeirantes (Ribeirão Quilombo)",
+      "bairro": "Centro / Vila Medon",
+      "latitude": -22.7426,
+      "longitude": -47.3264,
+      "riscoNivel": "critico",
+      "frequenciaAnual": 14,
+      "causaPrincipal": "Transbordamento do Ribeirão Quilombo após chuvas acima de 40mm; interdição parcial frequente.",
+      "fonteNoticia": "Prefeitura de Americana — Notícia #37076 & Plano de Drenagem (Lei 6049)",
+      "linkReferencia": "https://www.americana.sp.gov.br/americana-index.php?a=noticia&id=37076",
+      "raioMetros": 150,
+      "ativo": true,
+      "createdAt": "2026-11-16T14:15:04.508Z"
+    },
+    {
+      "id": 2,
+      "cidade": "Americana",
+      "nomeTrecho": "Rua Bahia & Rua Carioba",
+      "bairro": "Vila Frezzarin / Carioba",
+      "latitude": -22.7458,
+      "longitude": -47.3289,
+      "riscoNivel": "alto",
+      "frequenciaAnual": 11,
+      "causaPrincipal": "Acúmulo rápido de água pluvial e refluxo de drenagem em dias de chuva intensa.",
+      "fonteNoticia": "Prefeitura de Americana — Monitoramento Ribeirão Quilombo (#37074)",
+      "linkReferencia": "https://www.americana.sp.gov.br/americana-index.php?a=noticia&id=37074",
+      "raioMetros": 120,
+      "ativo": true,
+      "createdAt": "2026-11-17T14:15:04.508Z"
+    },
+    {
+      "id": 3,
+      "cidade": "Santa Bárbara d'Oeste",
+      "nomeTrecho": "Ponte Roldão Jorge Ferreira",
+      "bairro": "San Marino / Jardim das Laranjeiras",
+      "latitude": -22.7554,
+      "longitude": -47.4195,
+      "riscoNivel": "critico",
+      "frequenciaAnual": 9,
+      "causaPrincipal": "Alagamentos severos e danos estruturais em enxurradas (Decreto Municipal nº 7.808/2026).",
+      "fonteNoticia": "Prefeitura de SBO — Situação de Emergência (#73913)",
+      "linkReferencia": "https://www.santabarbara.sp.gov.br/portal/noticias/0/3/73913/prefeitura-de-santa-barbara-doeste-decreta-situacao-de-emergencia-apos-chuvas-intensas/",
+      "raioMetros": 140,
+      "ativo": true,
+      "createdAt": "2026-11-19T14:15:04.508Z"
+    },
+    {
+      "id": 4,
+      "cidade": "Santa Bárbara d'Oeste",
+      "nomeTrecho": "Jardim Conceição & Vila Sartori",
+      "bairro": "Jardim Conceição",
+      "latitude": -22.759,
+      "longitude": -47.4105,
+      "riscoNivel": "alto",
+      "frequenciaAnual": 8,
+      "causaPrincipal": "Baixada com histórico de alagamentos e dificuldade de escoamento em temporais.",
+      "fonteNoticia": "Levantamento Regional SafeRoute / Defesa Civil SBO",
+      "linkReferencia": "https://www.santabarbara.sp.gov.br/portal/leis_decretos/20161",
+      "raioMetros": 130,
+      "ativo": true,
+      "createdAt": "2026-11-20T14:15:04.508Z"
+    },
+    {
+      "id": 5,
+      "cidade": "Nova Odessa",
+      "nomeTrecho": "Av. Ampélio Gazzetta (Pescoço da Égua)",
+      "bairro": "Córrego Capuava",
+      "latitude": -22.7855,
+      "longitude": -47.295,
+      "riscoNivel": "critico",
+      "frequenciaAnual": 12,
+      "causaPrincipal": "Histórico de alagamentos, erosão e obras de travessia no Córrego Capuava com interdição viária.",
+      "fonteNoticia": "Prefeitura de Nova Odessa — Obras e Interdição Total",
+      "linkReferencia": "https://novaodessa.sp.gov.br/noticias/destaques/comecam-as-obras-para-a-nova-travessia-do-corrego-capauva-em-nova-odessa",
+      "raioMetros": 150,
+      "ativo": true,
+      "createdAt": "2026-11-21T14:15:04.508Z"
+    },
+    {
+      "id": 6,
+      "cidade": "Nova Odessa",
+      "nomeTrecho": "Jardim São Jorge / Ribeirão Quilombo",
+      "bairro": "Jardim São Jorge",
+      "latitude": -22.779,
+      "longitude": -47.2912,
+      "riscoNivel": "alto",
+      "frequenciaAnual": 7,
+      "causaPrincipal": "Área monitorada pela Defesa Civil com passagens inferiores sujeitas a inundação.",
+      "fonteNoticia": "Prefeitura de Nova Odessa — Força-tarefa e Monitoramento",
+      "linkReferencia": "https://novaodessa.sp.gov.br/noticias/destaques/forca-tarefa-em-nova-odessa-trabalha-na-limpeza-das-ruas-atingidas-pelas-chuvas-1",
+      "raioMetros": 120,
+      "ativo": true,
+      "createdAt": "2026-11-22T14:15:04.508Z"
+    },
+    {
+      "id": 7,
+      "cidade": "Sumaré",
+      "nomeTrecho": "Vila Diva & Rua Crenac (Ribeirão Quilombo)",
+      "bairro": "Vila Diva / Três Pontes",
+      "latitude": -22.8225,
+      "longitude": -47.274,
+      "riscoNivel": "critico",
+      "frequenciaAnual": 13,
+      "causaPrincipal": "Enchentes recorrentes às margens do Ribeirão Quilombo afetando vias e residências.",
+      "fonteNoticia": "Prefeitura de Sumaré — Regiões atingidas por alagamentos & Plano Diretor",
+      "linkReferencia": "https://www.sumare.sp.gov.br/cidadao/noticia/sumare-reforca-prevencao-a-leptospirose-nas-regioes-atingidas-por-alagamentos",
+      "raioMetros": 160,
+      "ativo": true,
+      "createdAt": "2026-11-23T14:15:04.508Z"
+    }
+  ],
+  "occurrences": [
+    {
+      "id": 7,
+      "usuarioId": 1,
+      "reporterName": "Carlos Silva",
+      "cidade": "Americana",
+      "endereco": "rua angelo ortolan",
+      "latitude": -22.74239,
+      "longitude": -47.336483,
+      "tipo": "alagamento",
+      "gravidade": "medio",
+      "descricao": "Ocorrência reportada pelo aplicativo SafeRoute.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-03T13:01:12.869Z",
+      "validade": "2026-12-03T17:46:12.869Z",
+      "status": "ativo",
+      "confirmacoes": 2,
+      "liberacoes": 0,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-03T13:01:19.226Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "registro",
+          "texto": "Registrou a ocorrência em tempo real via GPS.",
+          "tempo": "2026-12-03T13:01:12.869Z"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "usuarioId": 1,
+      "reporterName": "Carlos Silva",
+      "cidade": "Americana",
+      "endereco": "rua angelo",
+      "latitude": -22.74239,
+      "longitude": -47.336483,
+      "tipo": "alagamento",
+      "gravidade": "grave",
+      "descricao": "Ocorrência reportada pelo aplicativo SafeRoute.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-03T13:00:42.357Z",
+      "validade": "2026-12-03T17:00:42.357Z",
+      "status": "ativo",
+      "confirmacoes": 1,
+      "liberacoes": 0,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Carlos Silva",
+          "tipo": "registro",
+          "texto": "Registrou a ocorrência em tempo real via GPS.",
+          "tempo": "2026-12-03T13:00:42.357Z"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "usuarioId": 1,
+      "reporterName": "Carlos S. (Motorista)",
+      "cidade": "Americana",
+      "endereco": "Av. Bandeirantes, 1200 (próx. Ribeirão Quilombo)",
+      "latitude": -22.7426,
+      "longitude": -47.3264,
+      "tipo": "alagamento",
+      "gravidade": "grave",
+      "descricao": "Água subindo rápido cobrindo meio-fio e duas faixas. Carros baixos não passam com segurança.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-01T14:03:04.508Z",
+      "validade": "2026-12-01T18:15:04.508Z",
+      "status": "expirado",
+      "confirmacoes": 18,
+      "liberacoes": 1,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Defesa Civil de Americana",
+          "tipo": "oficial",
+          "texto": "Confirmou ponto de alagamento intransitável.",
+          "tempo": "2026-12-01T14:07:04.508Z"
+        },
+        {
+          "autor": "3 motoristas",
+          "tipo": "confirmacao",
+          "texto": "Confirmaram trânsito bloqueado pelo aplicativo.",
+          "tempo": "2026-12-01T14:10:04.508Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "usuarioId": 3,
+      "reporterName": "Mariana Siqueira",
+      "cidade": "Santa Bárbara d'Oeste",
+      "endereco": "Ponte Roldão Jorge Ferreira (San Marino)",
+      "latitude": -22.7554,
+      "longitude": -47.4195,
+      "tipo": "enchente",
+      "gravidade": "medio",
+      "descricao": "Nível do córrego elevado com lâmina de água de 25cm na cabeceira da ponte. Desvio recomendado.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-01T13:49:04.508Z",
+      "validade": "2026-12-01T17:15:04.508Z",
+      "status": "expirado",
+      "confirmacoes": 9,
+      "liberacoes": 0,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "João P. (Motociclista)",
+          "tipo": "confirmacao",
+          "texto": "Correnteza forte na pista direita.",
+          "tempo": "2026-12-01T14:01:04.508Z"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "usuarioId": 2,
+      "reporterName": "Defesa Civil Nova Odessa",
+      "cidade": "Nova Odessa",
+      "endereco": "Av. Ampélio Gazzetta (Pescoço da Égua)",
+      "latitude": -22.7855,
+      "longitude": -47.295,
+      "tipo": "obra",
+      "gravidade": "grave",
+      "descricao": "Interdição total para obras de nova travessia do Córrego Capuava. Utilize desvio sinalizado.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-01T13:20:04.508Z",
+      "validade": "2026-12-02T02:15:04.508Z",
+      "status": "expirado",
+      "confirmacoes": 24,
+      "liberacoes": 0,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Defesa Civil de Nova Odessa",
+          "tipo": "oficial",
+          "texto": "Via sinalizada e bloqueada.",
+          "tempo": "2026-12-01T13:35:04.508Z"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "usuarioId": 1,
+      "reporterName": "Ana Souza",
+      "cidade": "Sumaré",
+      "endereco": "Vila Diva — Rua Crenac (próx. Ribeirão Quilombo)",
+      "latitude": -22.8225,
+      "longitude": -47.274,
+      "tipo": "alagamento",
+      "gravidade": "lamina",
+      "descricao": "Lâmina d’água acumulada (~10cm) após pancada de chuva. Transitável com cautela.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-01T13:56:04.508Z",
+      "validade": "2026-12-01T16:15:04.508Z",
+      "status": "expirado",
+      "confirmacoes": 4,
+      "liberacoes": 1,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Marcos Lima",
+          "tipo": "confirmacao",
+          "texto": "Bueiro entupido na esquina.",
+          "tempo": "2026-12-01T14:04:04.508Z"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "usuarioId": 3,
+      "reporterName": "Lucas Andrade",
+      "cidade": "Americana",
+      "endereco": "Rua Carioba, 450",
+      "latitude": -22.7358,
+      "longitude": -47.3422,
+      "tipo": "interdicao",
+      "gravidade": "medio",
+      "descricao": "Queda de galho bloqueando faixa da esquerda após rajada de vento e chuva.",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-01T13:40:04.508Z",
+      "validade": "2026-12-01T17:15:04.508Z",
+      "status": "expirado",
+      "confirmacoes": 6,
+      "liberacoes": 2,
+      "denuncias": 0,
+      "validacoes": []
+    }
+  ],
+  "rainAlerts": [
+    {
+      "id": 1,
+      "cidade": "Região Metropolitana (Americana, SBO, Nova Odessa e Sumaré)",
+      "nivel": "alerta",
+      "titulo": "Alerta de Sistema de Chuvas • CEMADEN / Defesa Civil",
+      "mensagem": "Núcleo de chuva moderada a forte atuando sobre a bacia do Ribeirão Quilombo. Evite baixadas e pontes.",
+      "precipitacaoMm": 32,
+      "ativo": true,
+      "createdAt": "2026-12-01T13:57:04.508Z"
+    }
+  ],
+  "routes": [
+    {
+      "id": 1,
+      "usuarioId": null,
+      "origem": "Centro, Americana - SP",
+      "destino": "Rua Professora Aracy de Jesus Abrahão Paciulli,  Jardim São José, Americana",
+      "modo": "carro",
+      "distanciaKm": 5.41,
+      "tempoEstimadoMin": 7,
+      "desvioAplicado": false,
+      "status": "calculada",
+      "createdAt": "2026-12-01T14:17:48.071Z"
+    }
+  ],
+  "alerts": [],
+  "history": [
+    {
+      "id": 6,
+      "cidade": "Americana",
+      "localNome": "rua angelo",
+      "quantidadeTotal": 2,
+      "quantidadeConfirmadas": 1,
+      "quantidadeContestadas": 0,
+      "ultimaOcorrencia": "2026-12-03T13:01:12.869Z",
+      "descricao": "Registros colaborativos em rua angelo"
+    },
+    {
+      "id": 1,
+      "cidade": "Americana",
+      "localNome": "Av. Bandeirantes (Ribeirão Quilombo)",
+      "quantidadeTotal": 38,
+      "quantidadeConfirmadas": 33,
+      "quantidadeContestadas": 2,
+      "ultimaOcorrencia": "2026-12-01T14:03:04.508Z",
+      "descricao": "Principal corredor com histórico de transbordamento."
+    },
+    {
+      "id": 2,
+      "cidade": "Americana",
+      "localNome": "Rua Bahia & Rua Carioba",
+      "quantidadeTotal": 21,
+      "quantidadeConfirmadas": 18,
+      "quantidadeContestadas": 1,
+      "ultimaOcorrencia": "2026-12-01T13:40:04.508Z",
+      "descricao": "Acúmulo pluvial recorrente."
+    },
+    {
+      "id": 3,
+      "cidade": "Santa Bárbara d'Oeste",
+      "localNome": "Ponte Roldão Jorge Ferreira",
+      "quantidadeTotal": 19,
+      "quantidadeConfirmadas": 17,
+      "quantidadeContestadas": 0,
+      "ultimaOcorrencia": "2026-12-01T13:49:04.508Z",
+      "descricao": "Risco geo-hidrológico após chuvas intensas."
+    },
+    {
+      "id": 4,
+      "cidade": "Nova Odessa",
+      "localNome": "Av. Ampélio Gazzetta (Pescoço da Égua)",
+      "quantidadeTotal": 29,
+      "quantidadeConfirmadas": 27,
+      "quantidadeContestadas": 1,
+      "ultimaOcorrencia": "2026-12-01T13:20:04.508Z",
+      "descricao": "Obra e travessia crítica no Córrego Capuava."
+    },
+    {
+      "id": 5,
+      "cidade": "Sumaré",
+      "localNome": "Vila Diva & Rua Crenac",
+      "quantidadeTotal": 25,
+      "quantidadeConfirmadas": 21,
+      "quantidadeContestadas": 2,
+      "ultimaOcorrencia": "2026-12-01T13:56:04.508Z",
+      "descricao": "Margem do Ribeirão Quilombo."
+    }
+  ]
+}

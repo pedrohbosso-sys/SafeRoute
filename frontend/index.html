@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SafeRoute — Navegação Inteligente e Colaborativa</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0A5C6B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="desktop-shell min-h-screen flex flex-col items-center justify-start antialiased">
+  <!-- Região para leitores de tela (Acessibilidade PCD) -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Barra de utilidade Desktop (oculta no celular, útil para alternar Web Admin / Mobile no PC) -->
+  <div class="hidden md:flex w-full max-w-[440px] items-center justify-between px-3 py-2 text-xs text-slate-300">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-semibold text-white">SafeRoute Mobile</span>
+      <span class="text-slate-400">• RPT (Americana, SBO, N. Odessa, Sumaré)</span>
+    </div>
+    <a href="/admin.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 hover:bg-cyan-500/30 font-semibold transition">
+      <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+      <span>Painel Web</span>
+    </a>
+  </div>
+
+  <!-- Container Principal Mobile App -->
+  <div id="mobile-shell" class="sr-surface relative w-full max-w-[440px] min-h-screen md:min-h-[844px] md:max-h-[92vh] md:rounded-[28px] md:shadow-[0_25px_70px_rgba(0,0,0,0.55)] md:border md:border-slate-700/60 flex flex-col overflow-hidden">
+
+    <!-- ========================================================== -->
+    <!-- TELA 1: LOGIN E CADASTRO (RF01, RF02, RN01)               -->
+    <!-- ========================================================== -->
+    <section id="screen-auth" class="hidden flex-1 flex-col justify-between p-5 overflow-y-auto">
+      <div class="pt-4 pb-2 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0A5C6B] to-[#00B4D8] text-white flex items-center justify-center shadow-lg mb-3">
+          <span class="material-symbols-outlined text-[34px]">water_drop</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">SafeRoute</h1>
+        <p class="text-xs font-semibold text-[#00B4D8] uppercase tracking-wider mt-0.5">Vias Seguras &amp; Defesa Civil</p>
+        <p class="text-xs sr-text-muted mt-1.5 max-w-xs mx-auto">
+          Monitoramento colaborativo de alagamentos, enchentes, chuvas e rotas seguras em Americana, SBO, Nova Odessa e Sumaré.
+        </p>
+      </div>
+
+      <div class="sr-card rounded-2xl p-5 shadow-md my-3">
+        <!-- Alternador Entrar / Cadastrar -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl sr-card-alt mb-4" role="tablist" aria-label="Modo de autenticação">
+          <button id="tab-login-btn" type="button" role="tab" aria-selected="true" class="touch-target py-2 rounded-lg text-sm font-bold sr-btn-primary transition">
+            Entrar
+          </button>
+          <button id="tab-register-btn" type="button" role="tab" aria-selected="false" class="touch-target py-2 rounded-lg text-sm font-semibold sr-text-muted hover:opacity-80 transition">
+            Cadastrar
+          </button>
+        </div>
+
+        <div id="auth-error" class="hidden mb-3 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300 text-xs font-semibold" role="alert"></div>
+
+        <!-- Formulário de Login -->
+        <form id="form-login" class="space-y-3">
+          <div>
+            <label for="login-email" class="block text-xs font-bold mb-1">E-mail</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] sr-text-muted absolute left-3">mail</span>
+              <input id="login-email" type="email" required value="motorista@saferoute.com.br" placeholder="exemplo@saferoute.com.br" class="w-full h-11 pl-10 pr-3 rounded-xl sr-card-alt text-sm focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-bold mb-1">Senha</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] sr-text-muted absolute left-3">lock</span>
+              <input id="login-password" type="password" required value="123456" placeholder="Sua senha de acesso" class="w-full h-11 pl-10 pr-10 rounded-xl sr-card-alt text-sm focus:outline-none" />
+              <button type="button" id="toggle-login-pass" aria-label="Mostrar ou ocultar senha" class="absolute right-3 sr-text-muted">
+                <span class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="touch-target w-full py-3 rounded-xl sr-btn-primary font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+            <span>Entrar no SafeRoute</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+          <button type="button" id="btn-demo-driver" class="touch-target w-full py-2.5 rounded-xl sr-card-alt text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90">
+            <span class="material-symbols-outlined text-[16px] text-[#00B4D8]">bolt</span>
+            <span>Entrar Rápido (Motorista Demo • Americana)</span>
+          </button>
+        </form>
+
+        <!-- Formulário de Cadastro (RF01) -->
+        <form id="form-register" class="hidden space-y-2.5">
+          <div>
+            <label for="reg-name" class="block text-xs font-bold mb-1">Nome completo</label>
+            <input id="reg-name" type="text" required placeholder="Seu nome" class="w-full h-11 px-3 rounded-xl sr-card-alt text-sm" />
+          </div>
+          <div>
+            <label for="reg-email" class="block text-xs font-bold mb-1">E-mail</label>
+            <input id="reg-email" type="email" required placeholder="seu@email.com" class="w-full h-11 px-3 rounded-xl sr-card-alt text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="reg-password" class="block text-xs font-bold mb-1">Senha</label>
+              <input id="reg-password" type="password" required minlength="4" placeholder="Mín. 4 dígitos" class="w-full h-11 px-3 rounded-xl sr-card-alt text-sm" />
+            </div>
+            <div>
+              <label for="reg-cargo" class="block text-xs font-bold mb-1">Perfil</label>
+              <select id="reg-cargo" class="w-full h-11 px-2 rounded-xl sr-card-alt text-sm">
+                <option value="motorista">Motorista</option>
+                <option value="motociclista">Motociclista</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="reg-city" class="block text-xs font-bold mb-1">Cidade / Região principal</label>
+            <select id="reg-city" class="w-full h-11 px-3 rounded-xl sr-card-alt text-sm">
+              <option value="Americana - SP">Americana - SP</option>
+              <option value="Santa Bárbara d'Oeste - SP">Santa Bárbara d'Oeste - SP</option>
+              <option value="Nova Odessa - SP">Nova Odessa - SP</option>
+              <option value="Sumaré - SP">Sumaré - SP</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl sr-card-alt cursor-pointer text-xs">
+            <input id="reg-pcd" type="checkbox" class="w-4 h-4 accent-[#00B4D8]" />
+            <span>Ativar modo de Acessibilidade PCD (rotas acessíveis e leitura por voz)</span>
+          </label>
+          <button type="submit" class="touch-target w-full py-3 rounded-xl sr-btn-primary font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+            <span>Criar Conta Gratuita</span>
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Acesso Rápido Anônimo (consulta somente leitura — RN01) -->
+      <div class="space-y-2 pb-3">
+        <button id="btn-anonymous-access" type="button" class="touch-target w-full p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-300 flex items-center justify-between text-left hover:bg-red-500/15 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[22px]">verified_user</span>
+            <div>
+              <p class="text-xs font-extrabold">Acesso Rápido Anônimo (Emergência)</p>
+              <p class="text-[11px] opacity-85">Consultar mapa, chuvas e rotas sem login (RN01)</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+        </button>
+        <div class="flex items-center justify-center gap-4 text-xs sr-text-muted pt-1">
+          <button type="button" id="btn-auth-a11y" class="inline-flex items-center gap-1 underline font-semibold">
+            <span class="material-symbols-outlined text-[16px]">accessibility_new</span>
+            <span>Acessibilidade PCD</span>
+          </button>
+          <a href="/admin.html" class="inline-flex items-center gap-1 underline font-semibold">
+            <span class="material-symbols-outlined text-[16px]">dashboard</span>
+            <span>Painel Web Admin</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- SHELL AUTENTICADO / CONSULTA (HEADER + TELAS 2..5 + NAV)   -->
+    <!-- ========================================================== -->
+    <div id="app-shell" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
+
+      <!-- Cabeçalho Mobile Superior -->
+      <header class="sr-card border-b px-3.5 py-2.5 flex items-center justify-between gap-2 z-20 flex-shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0A5C6B] to-[#00B4D8] text-white flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-[18px]">water_drop</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-sm tracking-tight">SafeRoute</span>
+              <span id="weather-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-[#0A5C6B] dark:text-[#4cd6fb] border border-cyan-500/30">
+                <span class="material-symbols-outlined text-[12px]">cloud</span>
+                <span>--°C</span>
+              </span>
+            </div>
+            <p id="header-city-label" class="text-[11px] sr-text-muted truncate">Americana • SBO • N. Odessa • Sumaré</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" id="btn-open-a11y" aria-label="Abrir opções de acessibilidade PCD" title="Acessibilidade PCD" class="touch-target w-9 h-9 rounded-full sr-card-alt flex items-center justify-center hover:opacity-80">
+            <span class="material-symbols-outlined text-[19px] text-[#00B4D8]">accessibility_new</span>
+          </button>
+          <button type="button" id="btn-open-weather-modal" aria-label="Ver clima e alertas de chuva" title="Clima e Alertas de Chuva" class="touch-target relative w-9 h-9 rounded-full sr-card-alt flex items-center justify-center hover:opacity-80">
+            <span class="material-symbols-outlined text-[19px]">thunderstorm</span>
+            <span id="rain-badge-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+          </button>
+          <button type="button" id="btn-header-profile" aria-label="Perfil e conta" class="touch-target w-9 h-9 rounded-full bg-[#0A5C6B] text-white text-xs font-bold flex items-center justify-center">
+            <span id="header-avatar-initials">SR</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteúdo Rolável das Telas -->
+      <main id="main-scroll" class="flex-1 overflow-y-auto pb-24">
+
+        <!-- ====================================================== -->
+        <!-- TELA 2: MAPA PRINCIPAL, CLIMA E PONTOS CRÔNICOS        -->
+        <!-- ====================================================== -->
+        <section id="screen-map" class="p-3.5 space-y-3">
+          <!-- Barra de Pesquisa de Destino (RF04) -->
+          <div class="relative">
+            <div class="flex items-center gap-2 sr-card rounded-full px-3.5 h-12 shadow-sm">
+              <span class="material-symbols-outlined text-[#00B4D8] text-[20px]">search</span>
+              <input id="map-search-input" type="search" aria-label="Pesquisar endereço ou destino" placeholder="Para onde você quer ir?" class="w-full bg-transparent text-sm focus:outline-none" autocomplete="off" />
+              <button type="button" id="btn-voice-search" aria-label="Falar resumo ou usar voz" title="Leitura por voz do mapa" class="p-1.5 rounded-full sr-text-muted hover:text-[#00B4D8]">
+                <span class="material-symbols-outlined text-[19px]">volume_up</span>
+              </button>
+            </div>
+            <!-- Sugestões de busca -->
+            <div id="map-search-results" class="hidden absolute left-0 right-0 top-13 mt-1 sr-card rounded-2xl shadow-xl z-30 max-h-56 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+
+          <!-- Seletor Rápido de Cidade (RPT) -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Filtrar por município">
+            <button type="button" data-city="Todas" class="city-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap sr-btn-primary">Todas (4 cidades)</button>
+            <button type="button" data-city="Americana" class="city-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap sr-card">Americana</button>
+            <button type="button" data-city="Santa Bárbara d'Oeste" class="city-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap sr-card">SBO</button>
+            <button type="button" data-city="Nova Odessa" class="city-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap sr-card">Nova Odessa</button>
+            <button type="button" data-city="Sumaré" class="city-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap sr-card">Sumaré</button>
+          </div>
+
+          <!-- Banner de Alerta de Sistema de Chuvas (CEMADEN / API Open-Meteo) -->
+          <div id="rain-alert-banner" class="hidden rounded-2xl p-3.5 bg-red-600/15 border border-red-500/40 flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[20px]">flood</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600 text-white">Alerta de Chuva</span>
+                  <span id="rain-alert-mm" class="text-[11px] font-bold text-red-600 dark:text-red-300"></span>
+                </div>
+                <p id="rain-alert-title" class="text-xs font-extrabold mt-1"></p>
+                <p id="rain-alert-msg" class="text-[11px] sr-text-muted leading-snug mt-0.5"></p>
+              </div>
+            </div>
+            <button type="button" id="btn-speak-rain-alert" aria-label="Ouvir alerta de chuva" class="touch-target px-2.5 py-1.5 rounded-xl bg-red-600 text-white text-[11px] font-bold flex items-center gap-1 flex-shrink-0">
+              <span class="material-symbols-outlined text-[15px]">campaign</span>
+              <span>Ouvir</span>
+            </button>
+          </div>
+
+          <!-- Controles de Camadas do Mapa (Traçar Camadas) -->
+          <div class="sr-card rounded-xl p-2 flex items-center justify-between gap-1 text-[11px] overflow-x-auto no-scrollbar">
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg sr-card-alt cursor-pointer whitespace-nowrap font-semibold">
+              <input id="layer-occurrences" type="checkbox" checked class="accent-[#E63946]" />
+              <span>Ocorrências</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg sr-card-alt cursor-pointer whitespace-nowrap font-semibold">
+              <input id="layer-chronic" type="checkbox" checked class="accent-[#F59E0B]" />
+              <span>Pts Crônicos</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg sr-card-alt cursor-pointer whitespace-nowrap font-semibold">
+              <input id="layer-rain" type="checkbox" checked class="accent-[#00B4D8]" />
+              <span>Radar Chuva</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg sr-card-alt cursor-pointer whitespace-nowrap font-semibold">
+              <input id="layer-routes" type="checkbox" checked class="accent-[#10B981]" />
+              <span>Rotas</span>
+            </label>
+          </div>
+
+          <!-- Mapa Interativo Principal -->
+          <div class="relative rounded-2xl overflow-hidden sr-card shadow-md">
+            <div id="main-map" class="w-full h-[330px] bg-slate-800" aria-label="Mapa interativo de ocorrências e pontos crônicos"></div>
+
+            <!-- Botões flutuantes no mapa -->
+            <div class="absolute bottom-14 right-3 z-10 flex flex-col gap-2">
+              <button type="button" id="btn-gps-center" aria-label="Centralizar na minha localização GPS" title="Centralizar GPS" class="touch-target w-10 h-10 rounded-full sr-card shadow-lg flex items-center justify-center hover:scale-105 transition">
+                <span class="material-symbols-outlined text-[20px] text-[#00B4D8]">my_location</span>
+              </button>
+            </div>
+
+            <!-- Legenda rápida -->
+            <div class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/85 text-white backdrop-blur-md text-[10px] flex items-center gap-2.5 shadow">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Alagamento/Bloqueio</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Crônico</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Rota Segura</span>
+            </div>
+
+            <!-- CTA Flutuante + Reportar Ocorrência -->
+            <button type="button" id="btn-fab-report" class="touch-target absolute bottom-3 left-3 z-10 px-4 py-2.5 rounded-full sr-btn-primary font-bold text-xs shadow-xl flex items-center gap-1.5 active:scale-95 transition">
+              <span class="material-symbols-outlined text-[18px]">add_location_alt</span>
+              <span>+ Reportar Ocorrência</span>
+            </button>
+          </div>
+
+          <!-- Resumo Dinâmico & Lista de Pontos Crônicos + Ocorrências Próximas -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="sr-card rounded-xl p-2.5 text-center">
+              <p id="stat-active-occ" class="text-lg font-extrabold text-red-500">0</p>
+              <p class="text-[10px] font-semibold sr-text-muted">Alertas Ativos</p>
+            </div>
+            <div class="sr-card rounded-xl p-2.5 text-center">
+              <p id="stat-chronic-spots" class="text-lg font-extrabold text-amber-500">0</p>
+              <p class="text-[10px] font-semibold sr-text-muted">Locais Crônicos</p>
+            </div>
+            <div class="sr-card rounded-xl p-2.5 text-center">
+              <p id="stat-rain-prob" class="text-lg font-extrabold text-[#00B4D8]">--%</p>
+              <p class="text-[10px] font-semibold sr-text-muted">Prob. Chuva</p>
+            </div>
+          </div>
+
+          <!-- Lista rápida de ocorrências na região -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">Ocorrências Ativas na Região</h2>
+              <button type="button" id="btn-go-community" class="text-xs font-bold text-[#00B4D8] hover:underline">Ver todas &amp; Crônicos →</button>
+            </div>
+            <div id="map-occurrences-list" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- TELA 3: ESCOLHA DE ROTA & NAVEGAÇÃO ATIVA (RF05-RF07)  -->
+        <!-- ====================================================== -->
+        <section id="screen-routes" class="hidden p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">Escolha de Rota Segura</h1>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Desvio Inteligente</span>
+          </div>
+
+          <!-- Origem & Destino -->
+          <div class="sr-card rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+            <div>
+              <label for="route-origin" class="block text-[11px] font-bold sr-text-muted mb-1">Origem (GPS)</label>
+              <div class="flex items-center gap-2 sr-card-alt rounded-xl px-3 h-11">
+                <span class="material-symbols-outlined text-emerald-500 text-[18px]">trip_origin</span>
+                <input id="route-origin" type="text" class="w-full bg-transparent text-xs font-semibold focus:outline-none" value="Centro, Americana - SP" />
+                <button type="button" id="btn-route-use-gps" title="Usar GPS atual" class="text-[#00B4D8] text-xs font-bold">GPS</button>
+              </div>
+            </div>
+            <div class="relative">
+              <label for="route-destination" class="block text-[11px] font-bold sr-text-muted mb-1">Destino</label>
+              <div class="flex items-center gap-2 sr-card-alt rounded-xl px-3 h-11">
+                <span class="material-symbols-outlined text-red-500 text-[18px]">location_on</span>
+                <input id="route-destination" type="text" placeholder="Ex: Ponte Roldão, Vila Diva, Av. Bandeirantes..." class="w-full bg-transparent text-xs font-semibold focus:outline-none" value="Vila Diva, Sumaré - SP" autocomplete="off" />
+              </div>
+              <div id="route-dest-suggestions" class="hidden absolute left-0 right-0 mt-1 sr-card rounded-xl shadow-xl z-30 max-h-44 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800"></div>
+            </div>
+
+            <!-- Modos de Transporte + Modo PCD -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1" role="radiogroup" aria-label="Modo de transporte">
+              <button type="button" data-mode="carro" class="mode-btn touch-target py-2 rounded-xl text-xs font-bold sr-btn-primary flex flex-col items-center justify-center gap-0.5">
+                <span class="material-symbols-outlined text-[18px]">directions_car</span>
+                <span>Carro</span>
+              </button>
+              <button type="button" data-mode="moto" class="mode-btn touch-target py-2 rounded-xl text-xs font-semibold sr-card-alt flex flex-col items-center justify-center gap-0.5">
+                <span class="material-symbols-outlined text-[18px]">two_wheeler</span>
+                <span>Moto</span>
+              </button>
+              <button type="button" data-mode="pe" class="mode-btn touch-target py-2 rounded-xl text-xs font-semibold sr-card-alt flex flex-col items-center justify-center gap-0.5">
+                <span class="material-symbols-outlined text-[18px]">directions_walk</span>
+                <span>A pé</span>
+              </button>
+              <button type="button" data-mode="pcd" class="mode-btn touch-target py-2 rounded-xl text-xs font-semibold sr-card-alt flex flex-col items-center justify-center gap-0.5">
+                <span class="material-symbols-outlined text-[18px]">accessible</span>
+                <span>PCD</span>
+              </button>
+            </div>
+
+            <button type="button" id="btn-calculate-routes" class="touch-target w-full py-3 rounded-xl sr-btn-primary font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+              <span class="material-symbols-outlined text-[19px]">alt_route</span>
+              <span>Calcular Rotas Seguras</span>
+            </button>
+          </div>
+
+          <!-- Mapa de Rotas e Camadas -->
+          <div class="relative rounded-2xl overflow-hidden sr-card shadow-md">
+            <div id="route-map" class="w-full h-[220px] bg-slate-800" aria-label="Mapa comparativo de rotas seguras e desviadas"></div>
+            <div id="route-layer-legend" class="absolute bottom-2 left-2 right-2 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/85 text-white text-[10px] flex items-center justify-between">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-1 bg-emerald-400 rounded"></span> Rota Segura</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-1 bg-red-400 rounded"></span> Trecho c/ Alagamento</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Ponto Crônico</span>
+            </div>
+          </div>
+
+          <!-- Aviso RN08 (se nenhuma rota estiver 100% livre) -->
+          <div id="rn08-warning" class="hidden rounded-xl p-3 bg-amber-500/15 border border-amber-500/40 text-xs font-semibold flex items-start gap-2">
+            <span class="material-symbols-outlined text-amber-500 text-[20px]">warning</span>
+            <p id="rn08-warning-text"></p>
+          </div>
+
+          <!-- Painel de Navegação Ativa (RF07, RF15, RF16) -->
+          <div id="active-nav-panel" class="hidden rounded-2xl p-4 bg-gradient-to-br from-[#0A5C6B] to-[#083D47] text-white space-y-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">Navegação em Andamento</span>
+              <button type="button" id="btn-stop-nav" class="px-3 py-1 rounded-full bg-red-500 text-white text-xs font-bold">Encerrar</button>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[26px]">turn_right</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="nav-step-instruction" class="text-sm font-extrabold leading-snug">Siga pela rota segura</p>
+                <p id="nav-step-meta" class="text-xs text-cyan-200 mt-0.5"></p>
+              </div>
+            </div>
+            <!-- Alerta durante navegação (RF15) -->
+            <div id="nav-proximity-alert" class="hidden rounded-xl p-2.5 bg-red-500/90 text-white text-xs font-bold flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">crisis_alert</span>
+              <span id="nav-proximity-text"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-nav-next-step" class="flex-1 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">Simular Avanço</button>
+              <button type="button" id="btn-nav-recalc" class="flex-1 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-extrabold">Recalcular Desvio</button>
+            </div>
+          </div>
+
+          <!-- Lista de Rotas Disponíveis -->
+          <div class="space-y-2">
+            <h2 class="text-sm font-extrabold">Rotas Disponíveis</h2>
+            <div id="routes-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- TELA 4: REPORTAR OCORRÊNCIA (RF11, RF12, RN01, RN02)   -->
+        <!-- ====================================================== -->
+        <section id="screen-report" class="hidden p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">Reportar Ocorrência</h1>
+            <button type="button" id="btn-cancel-report" class="text-xs font-bold text-[#00B4D8]">Voltar ao Mapa</button>
+          </div>
+
+          <!-- Aviso RN01 se usuário estiver em modo anônimo -->
+          <div id="report-auth-gate" class="hidden sr-card rounded-2xl p-5 text-center space-y-3">
+            <span class="material-symbols-outlined text-[40px] text-amber-500">lock_person</span>
+            <h2 class="text-base font-extrabold">Login necessário para publicar (RN01)</h2>
+            <p class="text-xs sr-text-muted">Para garantir a confiabilidade dos alertas em Americana, SBO, Nova Odessa e Sumaré, apenas usuários autenticados podem registrar ocorrências.</p>
+            <button type="button" id="btn-gate-go-login" class="touch-target px-5 py-2.5 rounded-xl sr-btn-primary text-xs font-bold">Fazer Login ou Cadastro</button>
+          </div>
+
+          <form id="form-report" class="space-y-3.5">
+            <!-- Status GPS -->
+            <div class="sr-card rounded-xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#00B4D8] text-[20px]">sensors</span>
+                <div>
+                  <p class="text-xs font-bold">Transmissão em tempo real</p>
+                  <p id="report-gps-coords" class="text-[11px] sr-text-muted">Vinculada ao GPS / Clique no mapa</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold">ATIVO</span>
+            </div>
+
+            <!-- Tipo de Incidente (Grade 2x2) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-extrabold">Tipo de Incidente</label>
+                <span class="text-[10px] font-bold text-red-500">Obrigatório</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de incidente">
+                <button type="button" data-type="alagamento" class="report-type-btn touch-target sr-card rounded-xl p-3 text-left border-2 border-[#00B4D8] bg-[#00B4D8]/10 transition">
+                  <span class="material-symbols-outlined text-[24px] text-[#00B4D8]">water</span>
+                  <p class="text-xs font-extrabold mt-1">Alagamento</p>
+                  <p class="text-[10px] sr-text-muted">Lâmina ou retenção na via</p>
+                </button>
+                <button type="button" data-type="enchente" class="report-type-btn touch-target sr-card rounded-xl p-3 text-left transition">
+                  <span class="material-symbols-outlined text-[24px] text-blue-500">flood</span>
+                  <p class="text-xs font-extrabold mt-1">Enchente</p>
+                  <p class="text-[10px] sr-text-muted">Transbordamento de córrego</p>
+                </button>
+                <button type="button" data-type="obra" class="report-type-btn touch-target sr-card rounded-xl p-3 text-left transition">
+                  <span class="material-symbols-outlined text-[24px] text-amber-500">construction</span>
+                  <p class="text-xs font-extrabold mt-1">Obras na Pista</p>
+                  <p class="text-[10px] sr-text-muted">Desvios ou manutenção</p>
+                </button>
+                <button type="button" data-type="interdicao" class="report-type-btn touch-target sr-card rounded-xl p-3 text-left transition">
+                  <span class="material-symbols-outlined text-[24px] text-red-500">block</span>
+                  <p class="text-xs font-extrabold mt-1">Interdição / Bloqueio</p>
+                  <p class="text-[10px] sr-text-muted">Via fechada ou queda de galho</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Nível da Água / Gravidade -->
+            <div>
+              <label class="block text-xs font-extrabold mb-1.5">Nível da Água / Gravidade</label>
+              <div class="space-y-1.5">
+                <label class="sr-card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-xs font-bold">Lâmina d'água (&lt; 10cm)</p>
+                    <p class="text-[10px] sr-text-muted">Transitável com cautela</p>
+                  </div>
+                  <input type="radio" name="gravidade" value="lamina" class="w-4 h-4 accent-[#00B4D8]" />
+                </label>
+                <label class="sr-card rounded-xl p-2.5 flex items-center justify-between cursor-pointer border-2 border-[#00B4D8]">
+                  <div>
+                    <p class="text-xs font-bold">Nível Médio (meia roda)</p>
+                    <p class="text-[10px] sr-text-muted">Risco Moderado • Desvio recomendado</p>
+                  </div>
+                  <input type="radio" name="gravidade" value="medio" checked class="w-4 h-4 accent-[#00B4D8]" />
+                </label>
+                <label class="sr-card rounded-xl p-2.5 flex items-center justify-between cursor-pointer">
+                  <div>
+                    <p class="text-xs font-bold text-red-500">Grave / Intransitável</p>
+                    <p class="text-[10px] sr-text-muted">Bloqueio total da via</p>
+                  </div>
+                  <input type="radio" name="gravidade" value="grave" class="w-4 h-4 accent-red-500" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Local da Ocorrência + Mini Mapa para Ajuste -->
+            <div class="sr-card rounded-2xl p-3 space-y-2">
+              <label class="block text-xs font-extrabold">Local da Ocorrência (Toque no mapa para ajustar)</label>
+              <div id="report-mini-map" class="w-full h-36 rounded-xl overflow-hidden bg-slate-800"></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="report-city" class="block text-[10px] font-bold sr-text-muted mb-0.5">Cidade</label>
+                  <select id="report-city" class="w-full h-10 px-2 rounded-xl sr-card-alt text-xs font-semibold">
+                    <option value="Americana">Americana</option>
+                    <option value="Santa Bárbara d'Oeste">Santa Bárbara d'Oeste</option>
+                    <option value="Nova Odessa">Nova Odessa</option>
+                    <option value="Sumaré">Sumaré</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="report-validity" class="block text-[10px] font-bold sr-text-muted mb-0.5">Validade automática (RF18)</label>
+                  <select id="report-validity" class="w-full h-10 px-2 rounded-xl sr-card-alt text-xs font-semibold">
+                    <option value="2">Expira em 2 horas</option>
+                    <option value="4" selected>Expira em 4 horas</option>
+                    <option value="8">Expira em 8 horas</option>
+                    <option value="12">Expira em 12 horas</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="report-address" class="block text-[10px] font-bold sr-text-muted mb-0.5">Rua / Avenida / Referência</label>
+                <input id="report-address" type="text" required placeholder="Ex: Av. Bandeirantes, altura 1200" class="w-full h-10 px-3 rounded-xl sr-card-alt text-xs" />
+              </div>
+            </div>
+
+            <!-- Descrição -->
+            <div>
+              <label for="report-description" class="block text-xs font-extrabold mb-1">Descrição da Situação</label>
+              <textarea id="report-description" rows="2" placeholder="Ex: Bueiro transbordando na faixa da direita, carros desviando..." class="w-full p-3 rounded-xl sr-card text-xs"></textarea>
+            </div>
+
+            <!-- Evidência Visual -->
+            <div class="sr-card rounded-xl p-3 text-center border-dashed border-2">
+              <label for="report-photo" class="cursor-pointer flex flex-col items-center gap-1">
+                <span class="material-symbols-outlined text-[24px] text-[#00B4D8]">photo_camera</span>
+                <span class="text-xs font-bold">Adicionar foto (opcional)</span>
+                <span class="text-[10px] sr-text-muted">Ajude outros motoristas a ver o nível real da via</span>
+              </label>
+              <input id="report-photo" type="file" accept="image/*" class="hidden" />
+              <img id="report-photo-preview" alt="Pré-visualização da ocorrência" class="hidden mt-2 max-h-32 mx-auto rounded-lg object-cover" />
+            </div>
+
+            <button type="submit" class="touch-target w-full py-3.5 rounded-xl sr-btn-primary font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
+              <span class="material-symbols-outlined text-[18px]">send</span>
+              <span>Enviar Registro de Ocorrência</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- TELA 5: CONFIRMAR OCORRÊNCIA (RF13, RF14, RF20)        -->
+        <!-- ====================================================== -->
+        <section id="screen-confirm" class="hidden p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" id="btn-back-from-confirm" class="touch-target inline-flex items-center gap-1 text-xs font-bold text-[#00B4D8]">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span>Voltar</span>
+            </button>
+            <h1 class="text-base font-extrabold">Confirmar Ocorrência</h1>
+            <button type="button" id="btn-speak-occurrence" aria-label="Ouvir detalhes da ocorrência" class="touch-target w-9 h-9 rounded-full sr-card flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px] text-[#00B4D8]">volume_up</span>
+            </button>
+          </div>
+
+          <div id="confirm-detail-card" class="sr-card rounded-2xl p-4 space-y-3 shadow-md"></div>
+
+          <!-- Pergunta de Validação Colaborativa (RF13 / RF14) -->
+          <div class="sr-card rounded-2xl p-4 space-y-3 text-center">
+            <p class="text-sm font-extrabold">Essa ocorrência ainda continua ativa no local?</p>
+            <p class="text-xs sr-text-muted">Sua resposta atualiza a confiabilidade e orienta desvios em tempo real.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btn-confirm-active" class="touch-target py-3 px-3 rounded-xl bg-[#0A5C6B] text-white font-bold text-xs flex flex-col items-center justify-center gap-0.5 hover:brightness-110">
+                <span class="material-symbols-outlined text-[20px]">thumb_up</span>
+                <span>Sim, confirmar</span>
+                <span id="confirm-count-label" class="text-[10px] opacity-85">(0 votos)</span>
+              </button>
+              <button type="button" id="btn-confirm-cleared" class="touch-target py-3 px-3 rounded-xl sr-card-alt font-bold text-xs flex flex-col items-center justify-center gap-0.5 hover:opacity-90">
+                <span class="material-symbols-outlined text-[20px] text-emerald-500">check_circle</span>
+                <span>Não existe mais</span>
+                <span id="cleared-count-label" class="text-[10px] sr-text-muted">Via liberada (0)</span>
+              </button>
+            </div>
+            <button type="button" id="btn-report-incorrect" class="touch-target w-full py-2 rounded-xl text-xs font-bold text-red-500 hover:bg-red-500/10 flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">flag</span>
+              <span>Denunciar informação incorreta (RF20)</span>
+            </button>
+          </div>
+
+          <!-- Validações Recentes & Nova Atualização -->
+          <div class="sr-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider sr-text-muted">Validações Recentes</h2>
+              <span class="text-[10px] font-bold text-emerald-500">Rede Ativa</span>
+            </div>
+            <div id="confirm-validations-list" class="space-y-2"></div>
+            <div class="flex gap-2 pt-1">
+              <input id="input-update-note" type="text" placeholder="Adicionar atualização rápida..." class="flex-1 h-10 px-3 rounded-xl sr-card-alt text-xs" />
+              <button type="button" id="btn-send-update-note" class="px-3 rounded-xl sr-btn-primary text-xs font-bold">Enviar</button>
+            </div>
+          </div>
+
+          <!-- Botão Calcular Desvio Seguro -->
+          <button type="button" id="btn-calc-detour-from-confirm" class="touch-target w-full py-3.5 rounded-xl border-2 border-[#00B4D8] text-[#00B4D8] font-extrabold text-sm flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[20px]">alt_route</span>
+            <span>Calcular Desvio Seguro</span>
+          </button>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- COMUNIDADE, LOCAIS CRÔNICOS & HISTÓRICO (RF19)         -->
+        <!-- ====================================================== -->
+        <section id="screen-community" class="hidden p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">Comunidade &amp; Histórico</h1>
+            <a href="/admin.html" class="text-[11px] font-bold text-[#00B4D8] underline">Gerenciar no Web</a>
+          </div>
+
+          <!-- Sub-abas -->
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl sr-card">
+            <button type="button" data-comm-tab="feed" class="comm-tab-btn py-2 rounded-lg text-xs font-bold sr-btn-primary">Tempo Real</button>
+            <button type="button" data-comm-tab="chronic" class="comm-tab-btn py-2 rounded-lg text-xs font-semibold sr-text-muted">Pts Crônicos</button>
+            <button type="button" data-comm-tab="history" class="comm-tab-btn py-2 rounded-lg text-xs font-semibold sr-text-muted">Histórico</button>
+          </div>
+
+          <div id="comm-panel-feed" class="space-y-2.5"></div>
+          <div id="comm-panel-chronic" class="hidden space-y-2.5"></div>
+          <div id="comm-panel-history" class="hidden space-y-2.5"></div>
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- PERFIL & ACESSIBILIDADE PCD                            -->
+        <!-- ====================================================== -->
+        <section id="screen-profile" class="hidden p-3.5 space-y-3">
+          <h1 class="text-lg font-extrabold">Perfil &amp; Acessibilidade</h1>
+
+          <div id="profile-user-card" class="sr-card rounded-2xl p-4 flex items-center justify-between gap-3"></div>
+
+          <!-- Painel Completo de Acessibilidade PCD -->
+          <div class="sr-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#00B4D8] text-[22px]">accessibility_new</span>
+              <div>
+                <h2 class="text-sm font-extrabold">Acessibilidade para Pessoas com Deficiência (PCD)</h2>
+                <p class="text-[11px] sr-text-muted">Personalize contraste, leitura de tela e tamanho de texto.</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold mb-1.5">Tema Visual &amp; Contraste</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-theme="light" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Claro</button>
+                <button type="button" data-theme="dark" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Noturno</button>
+                <button type="button" data-theme="contrast" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Alto Contraste</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold mb-1.5">Tamanho da Fonte</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-font="normal" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A Padrão</button>
+                <button type="button" data-font="lg" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A+ Grande</button>
+                <button type="button" data-font="xl" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A++ Extra</button>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between p-2.5 rounded-xl sr-card-alt cursor-pointer">
+              <div>
+                <p class="text-xs font-bold">Leitura Automática por Voz (TTS)</p>
+                <p class="text-[10px] sr-text-muted">Lê em voz alta alertas de chuva, desvios e confirmações</p>
+              </div>
+              <input id="toggle-tts" type="checkbox" class="w-5 h-5 accent-[#00B4D8]" />
+            </label>
+
+            <label class="flex items-center justify-between p-2.5 rounded-xl sr-card-alt cursor-pointer">
+              <div>
+                <p class="text-xs font-bold">Modo Rota Acessível (PCD) Padrão</p>
+                <p class="text-[10px] sr-text-muted">Prioriza rotas sem obras, lâmina d'água ou bloqueios</p>
+              </div>
+              <input id="toggle-pcd-route" type="checkbox" class="w-5 h-5 accent-[#00B4D8]" />
+            </label>
+
+            <label class="flex items-center justify-between p-2.5 rounded-xl sr-card-alt cursor-pointer">
+              <div>
+                <p class="text-xs font-bold">Reduzir Animações</p>
+                <p class="text-[10px] sr-text-muted">Desativa efeitos pulsantes e transições</p>
+              </div>
+              <input id="toggle-reduced-motion" type="checkbox" class="w-5 h-5 accent-[#00B4D8]" />
+            </label>
+
+            <button type="button" id="btn-speak-summary" class="touch-target w-full py-2.5 rounded-xl sr-btn-primary text-xs font-bold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">record_voice_over</span>
+              <span>Ouvir Resumo de Alertas da Região</span>
+            </button>
+          </div>
+
+          <a href="/admin.html" class="touch-target w-full py-3 rounded-xl sr-card font-bold text-xs flex items-center justify-center gap-2 hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px] text-[#00B4D8]">admin_panel_settings</span>
+            <span>Abrir Painel Web Administrativo (Locais Crônicos)</span>
+          </a>
+
+          <button type="button" id="btn-logout" class="touch-target w-full py-3 rounded-xl bg-red-500/15 text-red-500 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+            <span>Sair / Trocar Conta</span>
+          </button>
+        </section>
+      </main>
+
+      <!-- Barra de Navegação Inferior Mobile -->
+      <nav aria-label="Navegação principal" class="sr-card border-t fixed md:absolute bottom-0 left-0 right-0 z-30 px-1 py-1.5 flex items-center justify-around">
+        <button type="button" data-nav="map" class="nav-tab touch-target flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-[#00B4D8] font-bold">
+          <span class="material-symbols-outlined text-[22px]">map</span>
+          <span class="text-[10px]">Mapa</span>
+        </button>
+        <button type="button" data-nav="routes" class="nav-tab touch-target flex flex-col items-center justify-center flex-1 py-1 rounded-xl sr-text-muted font-semibold">
+          <span class="material-symbols-outlined text-[22px]">alt_route</span>
+          <span class="text-[10px]">Rotas</span>
+        </button>
+        <button type="button" data-nav="report" class="nav-tab touch-target flex flex-col items-center justify-center flex-1 py-1 rounded-xl sr-text-muted font-semibold">
+          <span class="material-symbols-outlined text-[22px]">add_circle</span>
+          <span class="text-[10px]">Reportar</span>
+        </button>
+        <button type="button" data-nav="community" class="nav-tab touch-target flex flex-col items-center justify-center flex-1 py-1 rounded-xl sr-text-muted font-semibold">
+          <span class="material-symbols-outlined text-[22px]">groups</span>
+          <span class="text-[10px]">Comunidade</span>
+        </button>
+        <button type="button" data-nav="profile" class="nav-tab touch-target flex flex-col items-center justify-center flex-1 py-1 rounded-xl sr-text-muted font-semibold">
+          <span class="material-symbols-outlined text-[22px]">person</span>
+          <span class="text-[10px]">Perfil/PCD</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Modal de Clima & Sistema de Chuvas (API Open-Meteo) -->
+    <div id="weather-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="weather-modal-title">
+      <div class="sr-card w-full max-w-[420px] rounded-2xl p-4 space-y-3 max-h-[82vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="weather-modal-title" class="text-base font-extrabold">Clima &amp; Alerta de Chuvas</h2>
+            <p class="text-[11px] sr-text-muted">Monitoramento em tempo real via API Open-Meteo</p>
+          </div>
+          <button type="button" id="btn-close-weather-modal" aria-label="Fechar janela de clima" class="touch-target w-9 h-9 rounded-full sr-card-alt flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div id="weather-modal-body" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Modal Rápido de Acessibilidade PCD -->
+    <div id="a11y-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="a11y-modal-title">
+      <div class="sr-card w-full max-w-[400px] rounded-2xl p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 id="a11y-modal-title" class="text-base font-extrabold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#00B4D8]">accessibility_new</span>
+            <span>Acessibilidade Rápida</span>
+          </h2>
+          <button type="button" id="btn-close-a11y-modal" aria-label="Fechar acessibilidade" class="touch-target w-9 h-9 rounded-full sr-card-alt flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-theme="light" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Claro</button>
+          <button type="button" data-theme="dark" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Noturno</button>
+          <button type="button" data-theme="contrast" class="theme-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">Alto Contraste</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-font="normal" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A Padrão</button>
+          <button type="button" data-font="lg" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A+ Grande</button>
+          <button type="button" data-font="xl" class="font-btn touch-target py-2 rounded-xl text-xs font-bold sr-card-alt">A++ Extra</button>
+        </div>
+        <button type="button" id="btn-modal-speak" class="touch-target w-full py-2.5 rounded-xl sr-btn-primary text-xs font-bold flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">volume_up</span>
+          <span>Ler Alertas em Voz Alta</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast de feedback -->
+    <div id="app-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-cyan-400/40 max-w-[90vw] text-center"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/mobile-app.js"></script>
+</body>
+</html>

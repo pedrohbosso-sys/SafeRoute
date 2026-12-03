@@ -1,0 +1,9 @@
+{
+  "name": "SafeRoute",
+  "short_name": "SafeRoute",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B090A",
+  "theme_color": "#0B090A",
+  "description": "Navegacao segura e colaborativa contra alagamentos."
+}
