@@ -350,6 +350,7 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
         onCityChanged: (city) => setState(() => _city = city),
         onSave: _saveSpot,
         onDelete: _removeSpot,
+        onModerate: _moderate,
         loading: _loading,
         onRefresh: _loadData,
       ),
@@ -802,20 +803,20 @@ class _ReportPageState extends State<ReportPage> {
       const _PageHeading(title: 'Reportar ocorrência', subtitle: 'Ajude outros motoristas com informações recentes.'),
       const SizedBox(height: 14),
       Card(color: _panel, child: Padding(padding: const EdgeInsets.all(16), child: Form(key: _form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        DropdownButtonFormField<String>(value: _type, decoration: const InputDecoration(labelText: 'Tipo de incidente'), items: const [
+        DropdownButtonFormField<String>(initialValue: _type, decoration: const InputDecoration(labelText: 'Tipo de incidente'), items: const [
           DropdownMenuItem(value: 'alagamento', child: Text('Alagamento')),
           DropdownMenuItem(value: 'enchente', child: Text('Enchente')),
           DropdownMenuItem(value: 'obra', child: Text('Obra na via')),
           DropdownMenuItem(value: 'interdicao', child: Text('Interdição')),
         ], onChanged: (value) => setState(() => _type = value ?? 'alagamento')),
         const SizedBox(height: 10),
-        DropdownButtonFormField<String>(value: _severity, decoration: const InputDecoration(labelText: 'Gravidade'), items: const [
+        DropdownButtonFormField<String>(initialValue: _severity, decoration: const InputDecoration(labelText: 'Gravidade'), items: const [
           DropdownMenuItem(value: 'lamina', child: Text("Lâmina d'água")),
           DropdownMenuItem(value: 'medio', child: Text('Nível médio')),
           DropdownMenuItem(value: 'grave', child: Text('Grave / intransitável')),
         ], onChanged: (value) => setState(() => _severity = value ?? 'medio')),
         const SizedBox(height: 10),
-        DropdownButtonFormField<String>(value: _city, decoration: const InputDecoration(labelText: 'Cidade'), items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => setState(() => _city = value ?? _cities.first)),
+        DropdownButtonFormField<String>(initialValue: _city, decoration: const InputDecoration(labelText: 'Cidade'), items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => setState(() => _city = value ?? _cities.first)),
         const SizedBox(height: 10),
         TextFormField(controller: _address, decoration: const InputDecoration(labelText: 'Rua / avenida / referência'), validator: (value) => value == null || value.trim().isEmpty ? 'Informe o local' : null),
         const SizedBox(height: 10),
@@ -830,6 +831,7 @@ class _ReportPageState extends State<ReportPage> {
         FilledButton.icon(
           onPressed: _sending ? null : () async {
             if (!_form.currentState!.validate()) return;
+            final messenger = ScaffoldMessenger.of(context);
             setState(() => _sending = true);
             try {
               await widget.onReport({
@@ -844,9 +846,11 @@ class _ReportPageState extends State<ReportPage> {
               });
               _address.clear();
               _description.clear();
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ocorrência enviada. Obrigado por colaborar!')));
+              if (!mounted) return;
+              messenger.showSnackBar(const SnackBar(content: Text('Ocorrência enviada. Obrigado por colaborar!')));
             } catch (error) {
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))));
+              if (!mounted) return;
+              messenger.showSnackBar(SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))));
             } finally {
               if (mounted) setState(() => _sending = false);
             }
@@ -904,13 +908,14 @@ class CommunityPage extends StatelessWidget {
 }
 
 class ManagementPage extends StatefulWidget {
-  const ManagementPage({super.key, required this.spots, required this.occurrences, required this.city, required this.onCityChanged, required this.onSave, required this.onDelete, required this.loading, required this.onRefresh});
+  const ManagementPage({super.key, required this.spots, required this.occurrences, required this.city, required this.onCityChanged, required this.onSave, required this.onDelete, required this.onModerate, required this.loading, required this.onRefresh});
   final List<Map<String, dynamic>> spots;
   final List<Map<String, dynamic>> occurrences;
   final String city;
   final ValueChanged<String> onCityChanged;
   final Future<void> Function(Map<String, dynamic>, {int? id}) onSave;
   final Future<void> Function(int) onDelete;
+  final Future<void> Function(int, String) onModerate;
   final bool loading;
   final Future<void> Function() onRefresh;
 
@@ -1055,13 +1060,13 @@ class _ManagementPageState extends State<ManagementPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(_editingId == null ? 'Cadastrar local de alagamento' : 'Editar local monitorado', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(value: _city, decoration: const InputDecoration(labelText: 'Município'), items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => setState(() => _city = value ?? _cities.first)),
+            DropdownButtonFormField<String>(initialValue: _city, decoration: const InputDecoration(labelText: 'Município'), items: _cities.map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => setState(() => _city = value ?? _cities.first)),
             const SizedBox(height: 10),
             TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Nome da via / trecho'), validator: _required),
             const SizedBox(height: 10),
             TextFormField(controller: _district, decoration: const InputDecoration(labelText: 'Bairro / bacia')),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(value: _risk, decoration: const InputDecoration(labelText: 'Nível de risco histórico'), items: const [
+            DropdownButtonFormField<String>(initialValue: _risk, decoration: const InputDecoration(labelText: 'Nível de risco histórico'), items: const [
               DropdownMenuItem(value: 'critico', child: Text('Crítico')),
               DropdownMenuItem(value: 'alto', child: Text('Alto')),
               DropdownMenuItem(value: 'moderado', child: Text('Moderado')),
@@ -1097,7 +1102,7 @@ class _ManagementPageState extends State<ManagementPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Trechos com maior recorrência', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          DropdownButtonFormField<String>(value: widget.city, decoration: const InputDecoration(labelText: 'Filtrar cidade'), items: ['Todas', ..._cities].map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => widget.onCityChanged(value ?? 'Todas')),
+          DropdownButtonFormField<String>(initialValue: widget.city, decoration: const InputDecoration(labelText: 'Filtrar cidade'), items: ['Todas', ..._cities].map((city) => DropdownMenuItem(value: city, child: Text(city))).toList(), onChanged: (value) => widget.onCityChanged(value ?? 'Todas')),
           const SizedBox(height: 10),
           if (ranked.isEmpty) const _EmptyState(text: 'Nenhum local monitorado para este filtro.'),
           ...ranked.map((spot) => _SpotCard(spot: spot, actions: Wrap(spacing: 4, children: [
@@ -1111,12 +1116,12 @@ class _ManagementPageState extends State<ManagementPage> {
                   FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Excluir')),
                 ],
               ));
-              if (confirmed == true) {
-                try {
-                  await widget.onDelete(_number(spot['id']).toInt());
-                } catch (error) {
-                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
-                }
+              if (!mounted || confirmed != true) return;
+              try {
+                await widget.onDelete(_number(spot['id']).toInt());
+              } catch (error) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
               }
             }, icon: const Icon(Icons.delete_outline, color: _red)),
           ]))),
@@ -1333,7 +1338,6 @@ class _ModerationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final id = _number(item['id']).toInt();
     return Card(
       color: _panel,
       child: ListTile(
@@ -1393,11 +1397,10 @@ LatLng _cityCenter(String city) {
   }
 }
 
-String? _validateCoordinate(String? value) {
-  if (value == null || double.tryParse(value.replaceAll(',', '.')) == null) return 'Coordenada inválida';
-  return null;
-}
-
 extension _FirstOrNull<T> on Iterable<T> {
   T? get firstOrNull => isEmpty ? null : first;
+}
+
+void main() {
+  runApp(const SafeRouteApp());
 }
