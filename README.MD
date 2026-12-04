@@ -29,7 +29,7 @@
 
 O **SafeRoute** é uma proposta de aplicativo de navegação para Android e iOS, inspirado em plataformas como Waze e Google Maps, mas com foco especial na identificação de problemas nas vias públicas.
 
-A aplicação permitirá que motoristas compartilhem informações sobre alagamentos, enchentes, obras e interdições, ajudando outros usuários a evitar trechos comprometidos durante seus deslocamentos.
+A aplicação enviara avisos para que o motorista evite os principais pontos de enchentes de acordo com a previsão do tempo ele também permitirá que motoristas compartilhem informações sobre alagamentos, enchentes, ajudando outros usuários a evitar trechos comprometidos durante seus deslocamentos.
 
 Inicialmente, o projeto terá como região de atuação os municípios de:
 
