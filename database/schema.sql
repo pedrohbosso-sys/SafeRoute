@@ -66,12 +66,13 @@ CREATE TABLE IF NOT EXISTS ocorrencia (
 -- 5. CONFIRMACAO
 CREATE TABLE IF NOT EXISTS confirmacao (
     id SERIAL PRIMARY KEY,
-    ocorrencia_id INT REFERENCES ocorrencia(id) ON DELETE CASCADE,
-    usuario_id INT REFERENCES usuario(id) ON DELETE CASCADE,
+    ocorrencia_id INT NOT NULL REFERENCES ocorrencia(id) ON DELETE CASCADE,
+    usuario_id INT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
     confirmada BOOLEAN NOT NULL, -- TRUE = confirma ativa, FALSE = via liberada / contestada
     tipo_acao VARCHAR(40) DEFAULT 'confirmacao', -- 'confirmacao', 'liberacao', 'denuncia', 'atualizacao'
     descricao TEXT,
-    data_confirmacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    data_confirmacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (ocorrencia_id, usuario_id)
 );
 
 -- 6. ROTA

@@ -68,7 +68,8 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
   @override
   void initState() {
     super.initState();
-    if (kIsWeb && (Uri.base.path == '/admin' || Uri.base.path == '/admin.html')) {
+    if (kIsWeb &&
+        (Uri.base.path == '/admin' || Uri.base.path == '/admin.html')) {
       _adminMode = true;
       _anonymous = true;
     }
@@ -113,7 +114,8 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         return MediaQuery(
-          data: mq.copyWith(textScaler: TextScaler.linear(_a11y.textScaleFactor)),
+          data:
+              mq.copyWith(textScaler: TextScaler.linear(_a11y.textScaleFactor)),
           child: child ?? const SizedBox.shrink(),
         );
       },
@@ -140,7 +142,9 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
         if (_toastMsg != null) _buildToastBanner(),
       ],
     );
-    if (!wide) return Scaffold(backgroundColor: palette.bg, body: SafeArea(child: content));
+    if (!wide)
+      return Scaffold(
+          backgroundColor: palette.bg, body: SafeArea(child: content));
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -206,7 +210,9 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
           cityInfo: _headerCityWeather(),
           selectedCity: _city,
           hasRainAlert: _hasHighRainRisk,
-          initials: _user == null ? 'AN' : initialsFromName(_user!['nome'] as String?),
+          initials: _user == null
+              ? 'AN'
+              : initialsFromName(_user!['nome'] as String?),
           onOpenA11y: () => _openA11yModal(palette),
           onOpenWeather: () => _openWeatherModal(palette),
           onOpenProfile: () => setState(() {
@@ -320,9 +326,11 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
         onLogout: _logout,
       );
 
-  Widget _buildConfirmPage(SrPalette p, Map<String, dynamic> occ) => ConfirmPage(
+  Widget _buildConfirmPage(SrPalette p, Map<String, dynamic> occ) =>
+      ConfirmPage(
         palette: p,
         occurrence: occ,
+        currentUserId: _user?['id']?.toString(),
         onBack: () => setState(() => _confirmOccId = null),
         onAction: (action, {descricao = ''}) =>
             _sendConfirmAction(occ, action, descricao),
@@ -387,8 +395,10 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
     final active = _occurrences
         .where((o) => o['status'] == 'ativo' || o['status'] == 'confirmado')
         .length;
-    final rain = _hasHighRainRisk ? 'Alerta de chuva ativo.' : 'Sem chuva forte.';
-    _showToast('$active ocorrências ativas • ${_spots.length} pts crônicos • $rain');
+    final rain =
+        _hasHighRainRisk ? 'Alerta de chuva ativo.' : 'Sem chuva forte.';
+    _showToast(
+        '$active ocorrências ativas • ${_spots.length} pts crônicos • $rain');
   }
 
   Future<void> _updateA11y(A11ySettings next) async {
@@ -414,7 +424,8 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
       await _persistAuth(res);
       _showToast('Bem-vindo(a), ${_user?['nome']}!');
     } catch (err) {
-      setState(() => _authError = err.toString().replaceFirst('Exception: ', ''));
+      setState(
+          () => _authError = err.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -434,7 +445,8 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
       await _persistAuth(res);
       _showToast('Cadastro realizado! Você já pode reportar ocorrências.');
     } catch (err) {
-      setState(() => _authError = err.toString().replaceFirst('Exception: ', ''));
+      setState(
+          () => _authError = err.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -518,7 +530,8 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
     }
   }
 
-  Future<void> _calculateRoutes(String origin, String dest, LatLng destPt) async {
+  Future<void> _calculateRoutes(
+      String origin, String dest, LatLng destPt) async {
     setState(() {
       _loading = true;
       _originLabel = origin;
@@ -530,8 +543,16 @@ class _SafeRouteAppState extends State<SafeRouteApp> {
         '/routes/calculate',
         method: 'POST',
         body: {
-          'origin': {'lat': _originCoords.latitude, 'lng': _originCoords.longitude, 'label': origin},
-          'destination': {'lat': destPt.latitude, 'lng': destPt.longitude, 'label': dest},
+          'origin': {
+            'lat': _originCoords.latitude,
+            'lng': _originCoords.longitude,
+            'label': origin
+          },
+          'destination': {
+            'lat': destPt.latitude,
+            'lng': destPt.longitude,
+            'label': dest
+          },
           'mode': _routeMode,
         },
       ) as Map);

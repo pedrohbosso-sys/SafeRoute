@@ -34,6 +34,25 @@ void main() {
     expect(item.contestadas, 1);
   });
 
+  test('ocorrência expõe o voto existente por usuário', () {
+    final item = Ocorrencia.fromJson({
+      'id': 'vote-test',
+      'usuario_id': 'reporter',
+      'tipo': 'alagamento',
+      'descricao': 'Água na pista',
+      'status': 'ativa',
+      'data_ocorrencia': '2026-11-24T12:00:00Z',
+      'validade': '2026-11-24T16:00:00Z',
+      'confirmacoes': {'user-a': true, 'user-b': false},
+    });
+
+    expect(item.votoDoUsuario('user-a'), isTrue);
+    expect(item.votoDoUsuario('user-b'), isFalse);
+    expect(item.votoDoUsuario('user-c'), isNull);
+    expect(item.confirmadas, 1);
+    expect(item.contestadas, 1);
+  });
+
   test('alerta de chuva considera chuva atual ou probabilidade alta', () {
     final rainExpected = WeatherSnapshot(
       temperatureC: 20,

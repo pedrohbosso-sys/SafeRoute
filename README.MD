@@ -294,7 +294,8 @@ Os principais relacionamentos definidos na modelagem são:
 - Um usuário pode registrar várias ocorrências.
 - Um local pode possuir várias ocorrências.
 - Uma ocorrência pode receber várias confirmações.
-- Um usuário pode realizar várias confirmações.
+- Cada usuário pode avaliar uma ocorrência uma única vez: confirmar que continua ativa ou sinalizar que não existe mais.
+- O autor de uma ocorrência não pode avaliá-la.
 - Um usuário pode criar várias rotas.
 - Uma rota possui um local de origem e um local de destino.
 - Uma rota pode gerar vários alertas.
@@ -309,7 +310,7 @@ Os principais relacionamentos definidos na modelagem são:
 - RN01: somente usuários autenticados poderão publicar ocorrências.
 - RN02: toda ocorrência deverá possuir categoria e localização.
 - RN03: toda ocorrência deverá registrar data e horário.
-- RN04: os usuários poderão confirmar ou contestar relatos.
+- RN04: cada usuário poderá confirmar ou contestar uma ocorrência uma única vez, sem trocar o voto; o autor não poderá avaliar o próprio relato.
 - RN05: ocorrências antigas deverão perder validade automaticamente.
 - RN06: ocorrências confirmadas terão maior confiabilidade.
 - RN07: trechos bloqueados deverão ser evitados no cálculo de rotas.

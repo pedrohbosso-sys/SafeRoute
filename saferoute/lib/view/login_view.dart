@@ -381,12 +381,13 @@ class _LoginViewState extends State<LoginView> {
     });
     try {
       if (_register) {
-        await widget.controller.signUp(
+        final warning = await widget.controller.signUp(
           _name.text.trim(),
           _email.text.trim(),
           _password.text,
         );
         if (!mounted) return;
+        if (warning != null) message(context, warning);
         if (widget.controller.authenticated) {
           widget.onEnter();
         } else {

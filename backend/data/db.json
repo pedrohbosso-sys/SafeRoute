@@ -8,7 +8,7 @@
       "endereco": "Centro, Americana - SP",
       "cargo": "motorista",
       "acessibilidadePcd": false,
-      "pontos": 1505,
+      "pontos": 1685,
       "createdAt": "2026-11-01T14:15:04.508Z"
     },
     {
@@ -36,6 +36,22 @@
   ],
   "chronicSpots": [
     {
+      "id": 8,
+      "cidade": "Santa Bárbara d'Oeste",
+      "nomeTrecho": "Avenida Corifeu de Azevedo Marques",
+      "bairro": "Região Monitorada",
+      "latitude": -22.7426,
+      "longitude": -47.3264,
+      "riscoNivel": "moderado",
+      "frequenciaAnual": 2,
+      "causaPrincipal": "Ponto recorrente de acúmulo de água.",
+      "fonteNoticia": "Cadastro Painel Web / Defesa Civil",
+      "linkReferencia": "",
+      "raioMetros": 150,
+      "ativo": true,
+      "createdAt": "2026-12-08T13:11:45.170Z"
+    },
+    {
       "id": 1,
       "cidade": "Americana",
       "nomeTrecho": "Avenida Bandeirantes (Ribeirão Quilombo)",
@@ -45,7 +61,7 @@
       "riscoNivel": "critico",
       "frequenciaAnual": 14,
       "causaPrincipal": "Transbordamento do Ribeirão Quilombo após chuvas acima de 40mm; interdição parcial frequente.",
-      "fonteNoticia": "Prefeitura de Americana — Notícia #37076 & Plano de Drenagem (Lei 6049)",
+      "fonteNoticia": "Cadastro Painel Web / Defesa Civil",
       "linkReferencia": "https://www.americana.sp.gov.br/americana-index.php?a=noticia&id=37076",
       "raioMetros": 150,
       "ativo": true,
@@ -149,6 +165,132 @@
     }
   ],
   "occurrences": [
+    {
+      "id": 10,
+      "usuarioId": 1,
+      "reporterName": "Carlos Silva",
+      "cidade": "Santa Bárbara d'Oeste",
+      "endereco": "Rua Dona Margarida",
+      "latitude": -22.7539,
+      "longitude": -47.4147,
+      "tipo": "alagamento",
+      "gravidade": "medio",
+      "descricao": "Alagamento na região",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-08T13:06:33.049Z",
+      "validade": "2026-12-09T03:06:33.049Z",
+      "status": "liberado",
+      "confirmacoes": 9,
+      "liberacoes": 3,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Carlos Silva",
+          "tipo": "liberacao",
+          "texto": "Informou que a via foi liberada e não há mais bloqueio.",
+          "tempo": "2026-12-08T13:06:53.967Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "liberacao",
+          "texto": "Informou que a via foi liberada e não há mais bloqueio.",
+          "tempo": "2026-12-08T13:06:53.750Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "liberacao",
+          "texto": "Informou que a via foi liberada e não há mais bloqueio.",
+          "tempo": "2026-12-08T13:06:53.255Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:50.239Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:46.807Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:46.007Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:45.311Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:44.575Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:39.590Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:38.695Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:06:37.615Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "registro",
+          "texto": "Registrou a ocorrência em tempo real via GPS.",
+          "tempo": "2026-12-08T13:06:33.049Z"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "usuarioId": 1,
+      "reporterName": "Carlos Silva",
+      "cidade": "Nova Odessa",
+      "endereco": "Rua Pastor Antônio Munhoz",
+      "latitude": -22.7794,
+      "longitude": -47.2952,
+      "tipo": "obra",
+      "gravidade": "lamina",
+      "descricao": "Obra na faixa da rua",
+      "evidenciaUrl": null,
+      "dataOcorrencia": "2026-12-08T13:03:27.360Z",
+      "validade": "2026-12-09T01:48:27.360Z",
+      "status": "ativo",
+      "confirmacoes": 2,
+      "liberacoes": 0,
+      "denuncias": 0,
+      "validacoes": [
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:03:38.418Z"
+        },
+        {
+          "autor": "Carlos Silva",
+          "tipo": "registro",
+          "texto": "Registrou a ocorrência em tempo real via GPS.",
+          "tempo": "2026-12-08T13:03:27.360Z"
+        }
+      ]
+    },
     {
       "id": 8,
       "usuarioId": 1,
@@ -282,12 +424,18 @@
       "descricao": "Nível do córrego elevado com lâmina de água de 25cm na cabeceira da ponte. Desvio recomendado.",
       "evidenciaUrl": null,
       "dataOcorrencia": "2026-12-01T13:49:04.508Z",
-      "validade": "2026-12-01T17:15:04.508Z",
+      "validade": "2026-12-08T13:48:49.665Z",
       "status": "expirado",
-      "confirmacoes": 9,
+      "confirmacoes": 10,
       "liberacoes": 0,
       "denuncias": 0,
       "validacoes": [
+        {
+          "autor": "Carlos Silva",
+          "tipo": "confirmacao",
+          "texto": "Confirmou que a ocorrência continua ativa no local.",
+          "tempo": "2026-12-08T13:03:49.665Z"
+        },
         {
           "autor": "João P. (Motociclista)",
           "tipo": "confirmacao",
@@ -385,6 +533,42 @@
   ],
   "routes": [
     {
+      "id": 4,
+      "usuarioId": 1,
+      "origem": "Centro, Americana - SP",
+      "destino": "Av. Ampélio Gazzetta (Pescoço da Égua), Nova Odessa",
+      "modo": "carro",
+      "distanciaKm": 12.96,
+      "tempoEstimadoMin": 18,
+      "desvioAplicado": true,
+      "status": "calculada",
+      "createdAt": "2026-12-08T13:09:11.385Z"
+    },
+    {
+      "id": 3,
+      "usuarioId": 1,
+      "origem": "Centro, Americana - SP",
+      "destino": "Av. Ampélio Gazzetta (Pescoço da Égua), Nova Odessa",
+      "modo": "carro",
+      "distanciaKm": 12.96,
+      "tempoEstimadoMin": 18,
+      "desvioAplicado": true,
+      "status": "calculada",
+      "createdAt": "2026-12-08T13:04:33.331Z"
+    },
+    {
+      "id": 2,
+      "usuarioId": 1,
+      "origem": "Centro, Americana - SP",
+      "destino": "Vila Diva, Sumaré - SP",
+      "modo": "pe",
+      "distanciaKm": 11.91,
+      "tempoEstimadoMin": 13,
+      "desvioAplicado": false,
+      "status": "calculada",
+      "createdAt": "2026-12-08T13:04:15.036Z"
+    },
+    {
       "id": 1,
       "usuarioId": null,
       "origem": "Centro, Americana - SP",
@@ -399,6 +583,26 @@
   ],
   "alerts": [],
   "history": [
+    {
+      "id": 9,
+      "cidade": "Santa Bárbara d'Oeste",
+      "localNome": "Rua Dona Margarida",
+      "quantidadeTotal": 1,
+      "quantidadeConfirmadas": 8,
+      "quantidadeContestadas": 0,
+      "ultimaOcorrencia": "2026-12-08T13:06:33.049Z",
+      "descricao": "Registros colaborativos em Rua Dona Margarida"
+    },
+    {
+      "id": 8,
+      "cidade": "Nova Odessa",
+      "localNome": "Rua Pastor Antônio Munhoz",
+      "quantidadeTotal": 1,
+      "quantidadeConfirmadas": 1,
+      "quantidadeContestadas": 0,
+      "ultimaOcorrencia": "2026-12-08T13:03:27.360Z",
+      "descricao": "Registros colaborativos em Rua Pastor Antônio Munhoz"
+    },
     {
       "id": 7,
       "cidade": "Americana",
@@ -444,7 +648,7 @@
       "cidade": "Santa Bárbara d'Oeste",
       "localNome": "Ponte Roldão Jorge Ferreira",
       "quantidadeTotal": 19,
-      "quantidadeConfirmadas": 17,
+      "quantidadeConfirmadas": 18,
       "quantidadeContestadas": 0,
       "ultimaOcorrencia": "2026-12-01T13:49:04.508Z",
       "descricao": "Risco geo-hidrológico após chuvas intensas."

@@ -38,11 +38,41 @@ const Map<String, LatLng> rptCityCenters = {
 
 /// Locais de referência regionais para busca rápida offline/sem token.
 const List<Map<String, dynamic>> rptFallbackPlaces = [
-  {'name': 'Av. Bandeirantes, 1200', 'neighborhood': 'Centro / Vila Medon', 'city': 'Americana', 'lat': -22.7426, 'lng': -47.3264},
-  {'name': 'Rua Carioba, 450', 'neighborhood': 'Carioba', 'city': 'Americana', 'lat': -22.7358, 'lng': -47.3422},
-  {'name': 'Ponte Roldão Jorge Ferreira', 'neighborhood': 'San Marino', 'city': "Santa Bárbara d'Oeste", 'lat': -22.7554, 'lng': -47.4195},
-  {'name': 'Av. Ampélio Gazzetta', 'neighborhood': 'Córrego Capuava', 'city': 'Nova Odessa', 'lat': -22.7855, 'lng': -47.2950},
-  {'name': 'Vila Diva (Ribeirão Quilombo)', 'neighborhood': 'Vila Diva', 'city': 'Sumaré', 'lat': -22.8225, 'lng': -47.2740},
+  {
+    'name': 'Av. Bandeirantes, 1200',
+    'neighborhood': 'Centro / Vila Medon',
+    'city': 'Americana',
+    'lat': -22.7426,
+    'lng': -47.3264,
+  },
+  {
+    'name': 'Rua Carioba, 450',
+    'neighborhood': 'Carioba',
+    'city': 'Americana',
+    'lat': -22.7358,
+    'lng': -47.3422,
+  },
+  {
+    'name': 'Ponte Roldão Jorge Ferreira',
+    'neighborhood': 'San Marino',
+    'city': "Santa Bárbara d'Oeste",
+    'lat': -22.7554,
+    'lng': -47.4195,
+  },
+  {
+    'name': 'Av. Ampélio Gazzetta',
+    'neighborhood': 'Córrego Capuava',
+    'city': 'Nova Odessa',
+    'lat': -22.7855,
+    'lng': -47.2950,
+  },
+  {
+    'name': 'Vila Diva (Ribeirão Quilombo)',
+    'neighborhood': 'Vila Diva',
+    'city': 'Sumaré',
+    'lat': -22.8225,
+    'lng': -47.2740,
+  },
 ];
 
 /// Representa uma alternativa de rota calculada.
@@ -88,21 +118,21 @@ class WeatherSnapshot {
       weatherCode >= 95;
 
   String get description => switch (weatherCode) {
-        0 => 'Céu limpo',
-        1 => 'Predominantemente aberto',
-        2 => 'Parcialmente nublado',
-        3 => 'Nublado',
-        45 || 48 => 'Neblina',
-        >= 51 && <= 55 => 'Garoa',
-        >= 56 && <= 57 => 'Garoa congelante',
-        >= 61 && <= 65 => 'Chuva',
-        >= 66 && <= 67 => 'Chuva congelante',
-        >= 71 && <= 77 => 'Neve',
-        >= 80 && <= 82 => 'Pancadas de chuva',
-        >= 85 && <= 86 => 'Pancadas de neve',
-        >= 95 => 'Trovoada',
-        _ => 'Condição não identificada',
-      };
+    0 => 'Céu limpo',
+    1 => 'Predominantemente aberto',
+    2 => 'Parcialmente nublado',
+    3 => 'Nublado',
+    45 || 48 => 'Neblina',
+    >= 51 && <= 55 => 'Garoa',
+    >= 56 && <= 57 => 'Garoa congelante',
+    >= 61 && <= 65 => 'Chuva',
+    >= 66 && <= 67 => 'Chuva congelante',
+    >= 71 && <= 77 => 'Neve',
+    >= 80 && <= 82 => 'Pancadas de chuva',
+    >= 85 && <= 86 => 'Pancadas de neve',
+    >= 95 => 'Trovoada',
+    _ => 'Condição não identificada',
+  };
 }
 
 /// Agrupamento colaborativo de ocorrências recorrentes de alagamento.
@@ -120,10 +150,10 @@ class FloodHotspot {
 
 class _HotspotCluster {
   _HotspotCluster(Ocorrencia incident)
-      : latitude = incident.local!.latitude,
-        longitude = incident.local!.longitude,
-        reportCount = 1,
-        latestReport = incident.dataOcorrencia;
+    : latitude = incident.local!.latitude,
+      longitude = incident.local!.longitude,
+      reportCount = 1,
+      latestReport = incident.dataOcorrencia;
 
   double latitude;
   double longitude;
@@ -131,8 +161,11 @@ class _HotspotCluster {
   DateTime latestReport;
 
   void add(Ocorrencia incident) {
-    latitude = (latitude * reportCount + incident.local!.latitude) / (reportCount + 1);
-    longitude = (longitude * reportCount + incident.local!.longitude) / (reportCount + 1);
+    latitude =
+        (latitude * reportCount + incident.local!.latitude) / (reportCount + 1);
+    longitude =
+        (longitude * reportCount + incident.local!.longitude) /
+        (reportCount + 1);
     reportCount++;
     if (incident.dataOcorrencia.isAfter(latestReport)) {
       latestReport = incident.dataOcorrencia;
@@ -195,10 +228,10 @@ class AppController extends ChangeNotifier {
   String? get userEmail => auth?.currentUser?.email;
   bool get configured => auth != null && firestore != null;
   double get textScaleFactor => switch (fontScale) {
-        SrFontScale.normal => 1.0,
-        SrFontScale.lg => 1.14,
-        SrFontScale.xl => 1.28,
-      };
+    SrFontScale.normal => 1.0,
+    SrFontScale.lg => 1.14,
+    SrFontScale.xl => 1.28,
+  };
 
   Future<void> start() async {
     await locate(updateWeather: false);
@@ -215,7 +248,11 @@ class AppController extends ChangeNotifier {
   }
 
   void setTransportMode(String mode) {
+    if (transportMode == mode) return;
     transportMode = mode;
+    routes = [];
+    selectedRoute = 0;
+    error = null;
     notifyListeners();
   }
 
@@ -236,8 +273,11 @@ class AppController extends ChangeNotifier {
 
   void setPcdRouteDefault(bool value) {
     pcdRouteDefault = value;
-    if (value) transportMode = 'pcd';
-    notifyListeners();
+    if (value && transportMode != 'pcd') {
+      setTransportMode('pcd');
+    } else {
+      notifyListeners();
+    }
   }
 
   void setReducedMotion(bool value) {
@@ -246,34 +286,46 @@ class AppController extends ChangeNotifier {
   }
 
   (LatLng, double) currentCityCamera() => switch (selectedCity) {
-        'Americana' => (const LatLng(-22.7391, -47.3314), 14.0),
-        "Santa Bárbara d'Oeste" => (const LatLng(-22.7539, -47.4147), 14.0),
-        'Nova Odessa' => (const LatLng(-22.7794, -47.2952), 14.0),
-        'Sumaré' => (const LatLng(-22.8219, -47.2669), 14.0),
-        _ => (position, 12.0),
-      };
+    'Americana' => (const LatLng(-22.7391, -47.3314), 14.0),
+    "Santa Bárbara d'Oeste" => (const LatLng(-22.7539, -47.4147), 14.0),
+    'Nova Odessa' => (const LatLng(-22.7794, -47.2952), 14.0),
+    'Sumaré' => (const LatLng(-22.8219, -47.2669), 14.0),
+    _ => (position, 12.0),
+  };
 
   Future<void> locate({bool updateWeather = true}) async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) return;
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _useFallbackLocation();
+        return;
+      }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
+        _useFallbackLocation();
         return;
       }
       final value = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
       position = LatLng(value.latitude, value.longitude);
       locationAvailable = true;
       notifyListeners();
       if (updateWeather) await refreshWeather();
     } catch (_) {
-      // Mantém o mapa utilizável na região inicial.
+      _useFallbackLocation();
     }
+  }
+
+  void _useFallbackLocation() {
+    position = fallback;
+    locationAvailable = false;
+    notifyListeners();
   }
 
   Future<void> refreshWeather() async {
@@ -307,14 +359,20 @@ class AppController extends ChangeNotifier {
     final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
       'latitude': point.latitude.toString(),
       'longitude': point.longitude.toString(),
-      'current': 'temperature_2m,relative_humidity_2m,precipitation,weather_code',
+      'current':
+          'temperature_2m,relative_humidity_2m,precipitation,weather_code',
       'hourly': 'precipitation_probability',
       'forecast_days': '1',
       'timezone': 'auto',
     });
-    final response = await _httpClient.get(uri).timeout(const Duration(seconds: 8));
-    if (response.statusCode != 200) throw StateError('Serviço de clima indisponível.');
-    return _parseWeatherResponse(jsonDecode(response.body) as Map<String, dynamic>);
+    final response = await _httpClient
+        .get(uri)
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200)
+      throw StateError('Serviço de clima indisponível.');
+    return _parseWeatherResponse(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   WeatherSnapshot _parseWeatherResponse(Map<String, dynamic> data) {
@@ -352,22 +410,36 @@ class AppController extends ChangeNotifier {
     await loadIncidents();
   }
 
-  Future<void> signUp(String name, String email, String password) async {
+  Future<String?> signUp(String name, String email, String password) async {
     if (auth == null) throw StateError('Configure o Firebase para cadastrar.');
     final credential = await auth!.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
-    await credential.user?.updateDisplayName(name);
+    final user = credential.user;
+    if (user == null) {
+      throw StateError('O Firebase criou a conta, mas não retornou o usuário.');
+    }
+    String? warning;
+    try {
+      await user.updateDisplayName(name);
+    } on FirebaseAuthException {
+      warning =
+          'Conta criada, mas não foi possível salvar seu nome de exibição.';
+    }
     notifyListeners();
+    await loadIncidents();
+    return warning;
   }
 
   Future<void> resetPassword(String email) async {
-    if (auth == null) throw StateError('Configure o Firebase para recuperar a senha.');
+    if (auth == null)
+      throw StateError('Configure o Firebase para recuperar a senha.');
     await auth!.sendPasswordResetEmail(email: email);
   }
 
   Future<void> signOut() async {
+    await stopNavigation(completed: false);
     await auth?.signOut();
     notifyListeners();
   }
@@ -406,18 +478,24 @@ class AppController extends ChangeNotifier {
     }
     return clusters
         .where((c) => c.reportCount >= 2)
-        .map((c) => FloodHotspot(
-              location: LatLng(c.latitude, c.longitude),
-              reportCount: c.reportCount,
-              latestReport: c.latestReport,
-            ))
+        .map(
+          (c) => FloodHotspot(
+            location: LatLng(c.latitude, c.longitude),
+            reportCount: c.reportCount,
+            latestReport: c.latestReport,
+          ),
+        )
         .toList();
   }
 
   bool _isFloodWithLocation(Ocorrencia item) =>
-      (item.tipo == 'alagamento' || item.tipo == 'enchente') && item.local != null;
+      (item.tipo == 'alagamento' || item.tipo == 'enchente') &&
+      item.local != null;
 
-  _HotspotCluster? _matchingCluster(List<_HotspotCluster> clusters, Ocorrencia item) {
+  _HotspotCluster? _matchingCluster(
+    List<_HotspotCluster> clusters,
+    Ocorrencia item,
+  ) {
     for (final c in clusters) {
       final meters = const Distance().as(
         LengthUnit.Meter,
@@ -439,11 +517,23 @@ class AppController extends ChangeNotifier {
     Uint8List? photoBytes,
   }) async {
     if (!authenticated) throw StateError('Entre para publicar ocorrências.');
-    if (firestore == null) throw StateError('Configure o Firebase para publicar.');
+    if (firestore == null)
+      throw StateError('Configure o Firebase para publicar.');
     final now = DateTime.now().toUtc();
     final hours = validityHours ?? (severity == 3 ? 4 : 2);
     final doc = firestore!.collection('ocorrencias').doc();
-    await doc.set(_reportPayload(doc.id, type, description, point, severity, addressLabel, now, hours));
+    await doc.set(
+      _reportPayload(
+        doc.id,
+        type,
+        description,
+        point,
+        severity,
+        addressLabel,
+        now,
+        hours,
+      ),
+    );
     final saved = await _uploadPhotoIfPresent(doc, photoBytes);
     await loadIncidents();
     return saved;
@@ -459,7 +549,8 @@ class AppController extends ChangeNotifier {
     DateTime now,
     int hours,
   ) {
-    final fallbackAddr = '${pt.latitude.toStringAsFixed(5)}, ${pt.longitude.toStringAsFixed(5)}';
+    final fallbackAddr =
+        '${pt.latitude.toStringAsFixed(5)}, ${pt.longitude.toStringAsFixed(5)}';
     return {
       'usuario_id': userId,
       'tipo': type,
@@ -470,7 +561,9 @@ class AppController extends ChangeNotifier {
       'status': 'ativa',
       'local': {
         'id': id,
-        'endereco': (addressLabel != null && addressLabel.isNotEmpty) ? addressLabel : fallbackAddr,
+        'endereco': (addressLabel != null && addressLabel.isNotEmpty)
+            ? addressLabel
+            : fallbackAddr,
         'latitude': pt.latitude,
         'longitude': pt.longitude,
       },
@@ -478,7 +571,10 @@ class AppController extends ChangeNotifier {
     };
   }
 
-  Future<bool> _uploadPhotoIfPresent(DocumentReference doc, Uint8List? bytes) async {
+  Future<bool> _uploadPhotoIfPresent(
+    DocumentReference doc,
+    Uint8List? bytes,
+  ) async {
     if (bytes == null) return true;
     if (storage == null) return false;
     try {
@@ -496,13 +592,30 @@ class AppController extends ChangeNotifier {
     if (incident.usuarioId == userId) {
       throw StateError('Você não pode confirmar sua própria ocorrência.');
     }
-    if (firestore == null) throw StateError('Configure o Firebase para confirmar.');
+    if (firestore == null)
+      throw StateError('Configure o Firebase para confirmar.');
+    final voterId = userId;
+    if (voterId == null) throw StateError('Entre para confirmar ocorrências.');
     final ref = firestore!.collection('ocorrencias').doc(incident.id);
     await firestore!.runTransaction((tx) async {
       final snap = await tx.get(ref);
-      if (!snap.exists) throw StateError('Esta ocorrência não está mais disponível.');
-      final map = Map<String, dynamic>.from(snap.data()?['confirmacoes'] as Map? ?? {});
-      map[userId!] = exists;
+      if (!snap.exists) {
+        throw StateError('Esta ocorrência não está mais disponível.');
+      }
+      final data = snap.data() ?? {};
+      final validity = data['validade'];
+      if (data['status'] != 'ativa' ||
+          validity is! Timestamp ||
+          !validity.toDate().isAfter(DateTime.now())) {
+        throw StateError('Esta ocorrência não está mais ativa para avaliação.');
+      }
+      final map = Map<String, dynamic>.from(data['confirmacoes'] as Map? ?? {});
+      if (map.containsKey(voterId)) {
+        throw StateError(
+          'Você já avaliou esta ocorrência. Só é permitido um voto por pessoa.',
+        );
+      }
+      map[voterId] = exists;
       tx.update(ref, {'confirmacoes': map});
     });
     await loadIncidents();
@@ -514,9 +627,11 @@ class AppController extends ChangeNotifier {
     if (clean.length < 2) return [];
     if (mapboxConfigured) return _searchMapboxPlaces(query.trim());
     return rptFallbackPlaces
-        .where((p) =>
-            (p['name'] as String).toLowerCase().contains(clean) ||
-            (p['city'] as String).toLowerCase().contains(clean))
+        .where(
+          (p) =>
+              (p['name'] as String).toLowerCase().contains(clean) ||
+              (p['city'] as String).toLowerCase().contains(clean),
+        )
         .toList();
   }
 
@@ -533,7 +648,8 @@ class AppController extends ChangeNotifier {
     );
     final response = await _httpClient.get(uri);
     if (response.statusCode != 200) return [];
-    final features = (jsonDecode(response.body) as Map<String, dynamic>)['features'] as List;
+    final features =
+        (jsonDecode(response.body) as Map<String, dynamic>)['features'] as List;
     return features.map((raw) {
       final f = raw as Map<String, dynamic>;
       final center = f['center'] as List;
@@ -548,10 +664,24 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> searchDestination(String query) async {
-    if (mapboxConfigured) {
-      await _searchMapboxDestination(query);
-    } else {
-      await _searchFallbackDestination(query);
+    final cleanQuery = query.trim();
+    if (cleanQuery.isEmpty) throw StateError('Informe um destino.');
+    destination = null;
+    destinationName = '';
+    routes = [];
+    selectedRoute = 0;
+    error = null;
+    notifyListeners();
+    try {
+      if (mapboxConfigured) {
+        await _searchMapboxDestination(cleanQuery);
+      } else {
+        await _searchFallbackDestination(cleanQuery);
+      }
+    } catch (e) {
+      error = e is StateError ? e.message.toString() : e.toString();
+      notifyListeners();
+      rethrow;
     }
     notifyListeners();
     await calculateRoutes();
@@ -573,8 +703,7 @@ class AppController extends ChangeNotifier {
       destinationName = '${p['name']}, ${p['city']}';
       return;
     }
-    destination = const LatLng(-22.8225, -47.2740);
-    destinationName = query;
+    throw StateError('Destino não encontrado. Escolha um local da lista.');
   }
 
   Future<void> calculateRoutes() async {
@@ -582,15 +711,24 @@ class AppController extends ChangeNotifier {
     if (target == null) return;
     busy = true;
     error = null;
+    routes = [];
+    selectedRoute = 0;
     notifyListeners();
     try {
+      if (transportMode == 'pcd') {
+        throw StateError(
+          'O serviço de rotas atual não fornece dados para garantir acessibilidade PCD.',
+        );
+      }
       routes = mapboxConfigured
           ? await _fetchMapboxRoutes(target)
-          : await _fetchOsrmOrFallbackRoutes(target);
+          : await _fetchOsrmRoutes(target);
       selectedRoute = 0;
       if (routes.isEmpty) error = 'Nenhuma rota encontrada para esse destino.';
     } catch (e) {
-      error = e.toString();
+      routes = [];
+      selectedRoute = 0;
+      error = e is StateError ? e.message.toString() : e.toString();
     } finally {
       busy = false;
       notifyListeners();
@@ -598,7 +736,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<List<RouteChoice>> _fetchMapboxRoutes(LatLng target) async {
-    final profile = (transportMode == 'pe' || transportMode == 'pcd') ? 'walking' : 'driving';
+    final profile = transportMode == 'pe' ? 'walking' : 'driving';
     final uri = Uri.https(
       'api.mapbox.com',
       '/directions/v5/mapbox/$profile/${position.longitude},${position.latitude};${target.longitude},${target.latitude}',
@@ -610,64 +748,74 @@ class AppController extends ChangeNotifier {
         'steps': 'false',
       },
     );
-    final response = await _httpClient.get(uri);
-    if (response.statusCode != 200) throw StateError('Serviço de rotas indisponível.');
-    return _parseGeoJsonRoutes(jsonDecode(response.body) as Map<String, dynamic>);
+    final response = await _httpClient
+        .get(uri)
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200)
+      throw StateError('Serviço de rotas indisponível.');
+    return _parseGeoJsonRoutes(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
-  Future<List<RouteChoice>> _fetchOsrmOrFallbackRoutes(LatLng target) async {
-    try {
-      final profile = (transportMode == 'pe' || transportMode == 'pcd') ? 'foot' : 'driving';
-      final uri = Uri.https(
-        'router.project-osrm.org',
-        '/route/v1/$profile/${position.longitude},${position.latitude};${target.longitude},${target.latitude}',
-        {'alternatives': 'true', 'overview': 'full', 'geometries': 'geojson'},
-      );
-      final response = await _httpClient.get(uri).timeout(const Duration(seconds: 5));
-      if (response.statusCode == 200) {
-        return _parseGeoJsonRoutes(jsonDecode(response.body) as Map<String, dynamic>);
-      }
-    } catch (_) {
-      // Usa geometria de contingência se OSRM estiver inacessível.
+  Future<List<RouteChoice>> _fetchOsrmRoutes(LatLng target) async {
+    final profile = transportMode == 'pe' ? 'foot' : 'driving';
+    final uri = Uri.https(
+      'router.project-osrm.org',
+      '/route/v1/$profile/${position.longitude},${position.latitude};${target.longitude},${target.latitude}',
+      {'alternatives': 'true', 'overview': 'full', 'geometries': 'geojson'},
+    );
+    final response = await _httpClient
+        .get(uri)
+        .timeout(const Duration(seconds: 5));
+    if (response.statusCode != 200) {
+      throw StateError('Serviço de rotas indisponível.');
     }
-    return _buildFallbackRoutes(target);
+    return _parseGeoJsonRoutes(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   List<RouteChoice> _parseGeoJsonRoutes(Map<String, dynamic> data) {
     final list = (data['routes'] as List).cast<Map<String, dynamic>>();
+    if (list.isEmpty) return [];
     final parsed = list.asMap().entries.map((entry) {
-      final coords = (entry.value['geometry']['coordinates'] as List).cast<List>();
-      final pts = coords.map((p) => LatLng((p[1] as num).toDouble(), (p[0] as num).toDouble())).toList();
+      final coords = (entry.value['geometry']['coordinates'] as List)
+          .cast<List>();
+      if (coords.length < 2) {
+        throw StateError('O serviço de rotas retornou um trajeto inválido.');
+      }
+      final pts = coords
+          .map(
+            (p) => LatLng((p[1] as num).toDouble(), (p[0] as num).toDouble()),
+          )
+          .toList();
       return RouteChoice(
         points: pts,
         km: (entry.value['distance'] as num).toDouble() / 1000,
-        minutes: ((entry.value['duration'] as num).toDouble() / 60).round().clamp(1, 999),
+        minutes: ((entry.value['duration'] as num).toDouble() / 60)
+            .round()
+            .clamp(1, 999),
         safe: !_crossesIncident(pts),
         viaLabel: entry.key == 0 ? 'Via Principal' : 'Desvio Alternativo',
       );
     }).toList();
-    parsed.sort((a, b) => a.safe != b.safe ? (a.safe ? -1 : 1) : a.minutes.compareTo(b.minutes));
+    parsed.sort(
+      (a, b) =>
+          a.safe != b.safe ? (a.safe ? -1 : 1) : a.minutes.compareTo(b.minutes),
+    );
     return parsed;
-  }
-
-  List<RouteChoice> _buildFallbackRoutes(LatLng target) {
-    final km = const Distance().as(LengthUnit.Kilometer, position, target).clamp(1.0, 200.0);
-    final pts1 = [position, target];
-    final mid = LatLng((position.latitude + target.latitude) / 2 + 0.008, (position.longitude + target.longitude) / 2 - 0.007);
-    final pts2 = [position, mid, target];
-    return [
-      RouteChoice(points: pts1, km: km, minutes: (km * 2.2).round(), safe: !_crossesIncident(pts1), viaLabel: 'Trajeto Direto'),
-      RouteChoice(points: pts2, km: km * 1.18, minutes: (km * 2.6).round(), safe: !_crossesIncident(pts2), viaLabel: 'Desvio Preventivo'),
-    ];
   }
 
   bool _crossesIncident(List<LatLng> points) {
     return incidents.where((i) => i.ativa && i.local != null).any((item) {
       final point = LatLng(item.local!.latitude, item.local!.longitude);
       for (var i = 1; i < points.length; i++) {
-        if (_distanceToSegment(point, points[i - 1], points[i]) < 80) return true;
+        if (_distanceToSegment(point, points[i - 1], points[i]) < 80)
+          return true;
       }
-      return points.length == 1 && const Distance().as(LengthUnit.Meter, point, points.first) < 80;
+      return points.length == 1 &&
+          const Distance().as(LengthUnit.Meter, point, points.first) < 80;
     });
   }
 
@@ -717,19 +865,38 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> startNavigation() async {
-    if (routes.isEmpty || selectedRoute >= routes.length || !routes[selectedRoute].safe) {
+    if (routes.isEmpty ||
+        selectedRoute < 0 ||
+        selectedRoute >= routes.length ||
+        !routes[selectedRoute].safe ||
+        routes[selectedRoute].points.length < 2) {
       throw StateError('Nenhuma rota segura disponível.');
     }
+    final routeStart = routes[selectedRoute].points.first;
     await locate(updateWeather: false);
+    if (!locationAvailable) {
+      throw StateError(
+        'Ative a localização do dispositivo para iniciar a navegação.',
+      );
+    }
+    if (const Distance().as(LengthUnit.Meter, position, routeStart) > 100) {
+      throw StateError(
+        'Sua localização mudou. Recalcule a rota antes de iniciar.',
+      );
+    }
     await _saveRouteHistory();
     await _positionSubscription?.cancel();
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 20),
-    ).listen((value) {
-      position = LatLng(value.latitude, value.longitude);
-      locationAvailable = true;
-      notifyListeners();
-    });
+    _positionSubscription =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 20,
+          ),
+        ).listen((value) {
+          position = LatLng(value.latitude, value.longitude);
+          locationAvailable = true;
+          notifyListeners();
+        });
     navigating = true;
     notifyListeners();
   }
@@ -740,8 +907,15 @@ class AppController extends ChangeNotifier {
       final selected = routes[selectedRoute];
       final saved = await firestore!.collection('rotas').add({
         'usuario_id': userId,
-        'origem': {'latitude': position.latitude, 'longitude': position.longitude},
-        'destino': {'nome': destinationName, 'latitude': destination!.latitude, 'longitude': destination!.longitude},
+        'origem': {
+          'latitude': position.latitude,
+          'longitude': position.longitude,
+        },
+        'destino': {
+          'nome': destinationName,
+          'latitude': destination!.latitude,
+          'longitude': destination!.longitude,
+        },
         'distancia_km': selected.km,
         'tempo_estimado_minutos': selected.minutes,
         'status': 'em_andamento',
@@ -753,13 +927,15 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> stopNavigation() async {
+  Future<void> stopNavigation({bool completed = true}) async {
     await _positionSubscription?.cancel();
     _positionSubscription = null;
     navigating = false;
     if (_savedRouteId != null && firestore != null) {
       try {
-        await firestore!.collection('rotas').doc(_savedRouteId).update({'status': 'concluida'});
+        await firestore!.collection('rotas').doc(_savedRouteId).update({
+          'status': completed ? 'concluida' : 'cancelada',
+        });
       } catch (e) {
         error = 'Navegação encerrada, mas o histórico não foi atualizado: $e';
       }

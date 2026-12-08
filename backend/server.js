@@ -15,6 +15,7 @@ const {
   hashPassword,
   createInitialDb
 } = require('./data/seed');
+const { registerCommunityVote } = require('./occurrence_votes');
 
 const app = express();
 const PORT = process.env.PORT || 3003;
@@ -162,7 +163,7 @@ function expireOldOccurrences() {
   if (changed) saveDb(db);
 }
 
-function enrichOccurrence(occ) {
+function enrichOccurrence(occ, userId) {
   const nowMs = Date.now();
   const validadeMs = new Date(occ.validade).getTime();
   const remainingMin = Math.max(0, Math.round((validadeMs - nowMs) / 60000));
@@ -170,9 +171,11 @@ function enrichOccurrence(occ) {
   const den = occ.denuncias || 0;
   const lib = occ.liberacoes || 0;
   const score = Math.max(10, Math.min(100, Math.round(55 + conf * 4 - den * 15 - lib * 10)));
+  const { votos, ...publicOccurrence } = occ;
 
   return {
-    ...occ,
+    ...publicOccurrence,
+    ...(userId == null ? {} : { minhaAvaliacao: votos?.[String(userId)] || null }),
     validadeRestanteMin: remainingMin,
     confiabilidade: score
   };
@@ -517,7 +520,8 @@ app.get('/api/occurrences', (req, res) => {
   }
 
   items.sort((a, b) => new Date(b.dataOcorrencia) - new Date(a.dataOcorrencia));
-  res.json(items.map(enrichOccurrence));
+  const viewer = getAuthUser(req);
+  res.json(items.map((item) => enrichOccurrence(item, viewer?.id)));
 });
 
 app.post('/api/occurrences', requireAuth, (req, res) => {
@@ -558,9 +562,10 @@ app.post('/api/occurrences', requireAuth, (req, res) => {
     dataOcorrencia: nowIso,
     validade: validadeIso,
     status: 'ativo',
-    confirmacoes: 1,
+    confirmacoes: 0,
     liberacoes: 0,
     denuncias: 0,
+    votos: {},
     validacoes: [
       {
         autor: req.user.nome,
@@ -576,7 +581,7 @@ app.post('/api/occurrences', requireAuth, (req, res) => {
   updateHistoryForLocation(newOcc.cidade, newOcc.endereco, 'total');
   saveDb(db);
 
-  res.status(201).json(enrichOccurrence(newOcc));
+  res.status(201).json(enrichOccurrence(newOcc, req.user.id));
 });
 
 app.post('/api/occurrences/:id/confirm', requireAuth, (req, res) => {
@@ -587,6 +592,11 @@ app.post('/api/occurrences/:id/confirm', requireAuth, (req, res) => {
 
   const { action, descricao } = req.body || {};
   const nowIso = new Date().toISOString();
+
+  const voteError = registerCommunityVote(occ, req.user.id, action);
+  if (voteError) {
+    return res.status(voteError.status).json({ error: voteError.message });
+  }
 
   if (action === 'confirmar') {
     occ.confirmacoes = (occ.confirmacoes || 0) + 1;
@@ -640,7 +650,7 @@ app.post('/api/occurrences/:id/confirm', requireAuth, (req, res) => {
   }
 
   saveDb(db);
-  res.json(enrichOccurrence(occ));
+  res.json(enrichOccurrence(occ, req.user.id));
 });
 
 app.patch('/api/occurrences/:id/moderate', (req, res) => {

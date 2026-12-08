@@ -16,9 +16,13 @@ service cloud.firestore {
           )
           || (
             resource.data.usuario_id != request.auth.uid
+            && resource.data.status == 'ativa'
+            && resource.data.validade > request.time
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmacoes'])
             && request.resource.data.confirmacoes.diff(resource.data.confirmacoes)
               .affectedKeys().hasOnly([request.auth.uid])
+            && !(request.auth.uid in resource.data.confirmacoes.keys())
+            && request.resource.data.confirmacoes[request.auth.uid] is bool
           )
         );
     }

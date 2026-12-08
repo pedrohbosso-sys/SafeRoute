@@ -125,7 +125,8 @@ grant insert on public.local to authenticated;
 grant select on public.ocorrencia to anon, authenticated;
 grant insert, update on public.ocorrencia to authenticated;
 grant select on public.confirmacao to anon, authenticated;
-grant insert, update on public.confirmacao to authenticated;
+grant insert on public.confirmacao to authenticated;
+revoke update on public.confirmacao from authenticated;
 grant select, insert, update on public.rota to authenticated;
 grant select on public.alerta to authenticated;
 grant select on public.historico_ocorrencias to anon, authenticated;
@@ -156,7 +157,6 @@ create policy "ler ocorrencias" on public.ocorrencia for select to anon, authent
 create policy "publicar ocorrencia propria" on public.ocorrencia for insert to authenticated with check (usuario_id = auth.uid());
 create policy "ler confirmacoes" on public.confirmacao for select to anon, authenticated using (true);
 create policy "confirmar relato alheio" on public.confirmacao for insert to authenticated with check (usuario_id = auth.uid() and exists (select 1 from public.ocorrencia o where o.id = ocorrencia_id and o.usuario_id <> auth.uid() and o.validade > now() and o.status = 'ativa'));
-create policy "atualizar confirmacao propria" on public.confirmacao for update to authenticated using (usuario_id = auth.uid()) with check (usuario_id = auth.uid() and exists (select 1 from public.ocorrencia o where o.id = ocorrencia_id and o.usuario_id <> auth.uid() and o.validade > now() and o.status = 'ativa'));
 create policy "ler rotas proprias" on public.rota for select to authenticated using (usuario_id = auth.uid());
 create policy "criar rotas proprias" on public.rota for insert to authenticated with check (usuario_id = auth.uid());
 create policy "atualizar rotas proprias" on public.rota for update to authenticated using (usuario_id = auth.uid()) with check (usuario_id = auth.uid());

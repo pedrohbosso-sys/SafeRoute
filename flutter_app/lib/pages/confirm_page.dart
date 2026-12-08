@@ -10,6 +10,7 @@ class ConfirmPage extends StatefulWidget {
     super.key,
     required this.palette,
     required this.occurrence,
+    this.currentUserId,
     required this.onBack,
     required this.onAction,
     required this.onCalcDetour,
@@ -18,6 +19,7 @@ class ConfirmPage extends StatefulWidget {
 
   final SrPalette palette;
   final Map<String, dynamic> occurrence;
+  final String? currentUserId;
   final VoidCallback onBack;
   final Future<void> Function(String action, {String descricao}) onAction;
   final VoidCallback onCalcDetour;
@@ -103,7 +105,8 @@ class _ConfirmPageState extends State<ConfirmPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               SrBadge(
-                label: '${meta.label} • ${gravityLabel(occ['gravidade'] as String?)}',
+                label:
+                    '${meta.label} • ${gravityLabel(occ['gravidade'] as String?)}',
                 bgColor: meta.color.withValues(alpha: 0.14),
                 textColor: meta.color,
                 icon: meta.icon,
@@ -182,6 +185,20 @@ class _ConfirmPageState extends State<ConfirmPage> {
           ),
           const SizedBox(height: 12),
           _buildVoteButtons(p, occ),
+          if (occ['minhaAvaliacao'] != null ||
+              (widget.currentUserId != null &&
+                  occ['usuarioId']?.toString() == widget.currentUserId))
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                occ['minhaAvaliacao'] == 'confirmar'
+                    ? 'Você já confirmou esta ocorrência.'
+                    : occ['minhaAvaliacao'] == 'liberar'
+                        ? 'Você já sinalizou que esta ocorrência não existe mais.'
+                        : 'Você não pode avaliar sua própria ocorrência.',
+                style: TextStyle(fontSize: 11, color: p.danger),
+              ),
+            ),
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: _sending ? null : () => _run('denunciar'),
@@ -201,6 +218,9 @@ class _ConfirmPageState extends State<ConfirmPage> {
   }
 
   Widget _buildVoteButtons(SrPalette p, Map<String, dynamic> occ) {
+    final canVote = occ['minhaAvaliacao'] == null &&
+        !(widget.currentUserId != null &&
+            occ['usuarioId']?.toString() == widget.currentUserId);
     return Row(
       children: [
         Expanded(
@@ -212,6 +232,7 @@ class _ConfirmPageState extends State<ConfirmPage> {
             title: 'Sim, confirmar',
             sub: '(${occ['confirmacoes'] ?? 0} votos)',
             onTap: () => _run('confirmar'),
+            enabled: canVote,
           ),
         ),
         const SizedBox(width: 10),
@@ -225,6 +246,7 @@ class _ConfirmPageState extends State<ConfirmPage> {
             title: 'Não existe mais',
             sub: 'Via liberada (${occ['liberacoes'] ?? 0})',
             onTap: () => _run('liberar'),
+            enabled: canVote,
           ),
         ),
       ],
@@ -240,10 +262,11 @@ class _ConfirmPageState extends State<ConfirmPage> {
     required String title,
     required String sub,
     required VoidCallback onTap,
+    bool enabled = true,
   }) {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: _sending ? null : onTap,
+      onTap: _sending || !enabled ? null : onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
@@ -257,7 +280,8 @@ class _ConfirmPageState extends State<ConfirmPage> {
             const SizedBox(height: 4),
             Text(
               title,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w800, color: fg),
             ),
             Text(
               sub,
@@ -337,7 +361,8 @@ class _ConfirmPageState extends State<ConfirmPage> {
                 children: [
                   Text(
                     '${v['autor'] ?? ''} • ${formatTimeAgo(v['tempo'] as String?)}',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w800),
                   ),
                   Text(
                     v['texto'] as String? ?? '',
