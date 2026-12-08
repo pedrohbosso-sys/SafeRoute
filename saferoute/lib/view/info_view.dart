@@ -1,149 +1,77 @@
 import 'package:flutter/material.dart';
 
 import '../controller/app_controller.dart';
-import '../model/ocorrencia.dart';
-import 'incident_detail_view.dart';
+import '../theme/sr_theme.dart';
 import 'widgets.dart';
 
-class InfoView extends StatefulWidget {
+/// Tela de Perfil e Acessibilidade PCD completa.
+class InfoView extends StatelessWidget {
   const InfoView({
     super.key,
     required this.controller,
-    required this.onRoute,
+    required this.palette,
+    required this.onGoLogin,
     required this.onLogout,
   });
-  final AppController controller;
-  final VoidCallback onRoute;
-  final VoidCallback onLogout;
-  @override
-  State<InfoView> createState() => _InfoViewState();
-}
 
-class _InfoViewState extends State<InfoView> {
-  String filter = 'todos';
+  final AppController controller;
+  final SrPalette palette;
+  final VoidCallback onGoLogin;
+  final VoidCallback onLogout;
+
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
-    final items = controller.incidents
-        .where((item) => filter == 'todos' || item.tipo == filter)
-        .toList();
-    return SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
-            child: Row(
-              children: [
-                const Icon(Icons.info, color: primary),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Informações',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: ink,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: controller.loadIncidents,
-                  icon: const Icon(Icons.refresh),
-                  tooltip: 'Atualizar',
-                ),
-                IconButton(
-                  onPressed: widget.onLogout,
-                  icon: const Icon(Icons.logout),
-                  tooltip: 'Sair',
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                for (final entry in const [
-                  ('todos', 'Todas'),
-                  ('alagamento', 'Alagamentos'),
-                  ('enchente', 'Enchentes'),
-                  ('obras', 'Obras'),
-                  ('interdicao', 'Interdições'),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(entry.$2),
-                      selected: filter == entry.$1,
-                      onSelected: (_) => setState(() => filter = entry.$1),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: controller.loadIncidents,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
+    final p = palette;
+    final c = controller;
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        const Text('Perfil & Acessibilidade', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        _userCard(p, c),
+        const SizedBox(height: 12),
+        _a11yPanel(context, p, c),
+        const SizedBox(height: 12),
+        _logoutBtn(p),
+      ],
+    );
+  }
+
+  Widget _userCard(SrPalette p, AppController c) {
+    if (!c.authenticated) {
+      return SrCard(
+        palette: p,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (controller.error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        controller.error!,
-                        style: const TextStyle(color: danger),
-                      ),
-                    ),
-                  if (items.isEmpty)
-                    card(
-                      child: const Column(
-                        children: [
-                          Icon(Icons.shield_outlined, size: 48, color: safe),
-                          SizedBox(height: 8),
-                          Text('Nenhuma ocorrência ativa encontrada'),
-                          SizedBox(height: 4),
-                          Text(
-                            'Os relatos publicados pelos motoristas aparecem aqui.',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ...items.map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _incidentCard(item),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  card(
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sobre o SafeRoute',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: ink,
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Informações colaborativas sobre alagamentos, enchentes, obras e interdições. Relatos têm validade limitada e devem ser verificados antes de dirigir.',
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Área inicial: Americana, Santa Bárbara d’Oeste, Nova Odessa e Sumaré (SP).',
-                        ),
-                      ],
-                    ),
-                  ),
+                  const Text('Visitante (Modo Anônimo)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  Text('Entre para reportar e validar ocorrências', style: TextStyle(fontSize: 12, color: p.muted)),
                 ],
               ),
+            ),
+            SizedBox(width: 90, child: SrPrimaryButton(palette: p, label: 'Entrar', onPressed: onGoLogin)),
+          ],
+        ),
+      );
+    }
+    final name = (c.userName?.isNotEmpty == true) ? c.userName! : 'Motorista SafeRoute';
+    return SrCard(
+      palette: p,
+      child: Row(
+        children: [
+          _avatar(name[0].toUpperCase()),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                Text(c.userEmail ?? '', style: TextStyle(fontSize: 12, color: p.muted)),
+                Text('MOTORISTA AUTENTICADO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: p.cyan)),
+              ],
             ),
           ),
         ],
@@ -151,58 +79,165 @@ class _InfoViewState extends State<InfoView> {
     );
   }
 
-  Widget _incidentCard(Ocorrencia item) => InkWell(
-    onTap: () => Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => IncidentDetailView(
-          controller: widget.controller,
-          incident: item,
-          onRoute: widget.onRoute,
+  Widget _avatar(String initial) {
+    return Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(colors: [Color(0xFF0A5C6B), Color(0xFF00B4D8)]),
+      ),
+      child: Text(initial, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+    );
+  }
+
+  Widget _a11yPanel(BuildContext context, SrPalette p, AppController c) {
+    return SrCard(
+      palette: p,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _a11yHeader(p),
+          const SizedBox(height: 12),
+          const Text('Tema Visual & Contraste', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          _themeRow(p, c),
+          const SizedBox(height: 10),
+          const Text('Tamanho da Fonte', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          _fontRow(p, c),
+          const SizedBox(height: 10),
+          _switchTile(p, 'Leitura Automática por Voz (TTS)', 'Lê em voz alta alertas de chuva e desvios', c.ttsEnabled, c.setTtsEnabled),
+          const SizedBox(height: 8),
+          _switchTile(p, 'Modo Rota Acessível (PCD) Padrão', 'Prioriza rotas sem obras ou bloqueios', c.pcdRouteDefault, c.setPcdRouteDefault),
+          const SizedBox(height: 8),
+          _switchTile(p, 'Reduzir Animações', 'Desativa efeitos pulsantes e transições', c.reducedMotion, c.setReducedMotion),
+          const SizedBox(height: 12),
+          SrPrimaryButton(
+            palette: p,
+            icon: Icons.record_voice_over,
+            label: 'Ouvir Resumo de Alertas da Região',
+            onPressed: () => message(context, '${c.incidents.length} ocorrências ativas na região.'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _a11yHeader(SrPalette p) {
+    return Row(
+      children: [
+        Icon(Icons.accessibility_new, size: 22, color: p.cyan),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Acessibilidade para Pessoas com Deficiência (PCD)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+              Text('Personalize contraste, leitura de tela e tamanho de texto.', style: TextStyle(fontSize: 11, color: p.muted)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _themeRow(SrPalette p, AppController c) {
+    const items = [
+      (SrThemeMode.light, 'Claro'),
+      (SrThemeMode.dark, 'Noturno'),
+      (SrThemeMode.contrast, 'Alto Contraste'),
+    ];
+    return Row(
+      children: items
+          .map((e) => Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _choiceBox(p, e.$2, c.themeMode == e.$1, () => c.setThemeMode(e.$1)),
+                ),
+              ))
+          .toList(),
+    );
+  }
+
+  Widget _fontRow(SrPalette p, AppController c) {
+    const items = [
+      (SrFontScale.normal, 'A Padrão'),
+      (SrFontScale.lg, 'A+ Grande'),
+      (SrFontScale.xl, 'A++ Extra'),
+    ];
+    return Row(
+      children: items
+          .map((e) => Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _choiceBox(p, e.$2, c.fontScale == e.$1, () => c.setFontScale(e.$1)),
+                ),
+              ))
+          .toList(),
+    );
+  }
+
+  Widget _choiceBox(SrPalette p, String label, bool active, VoidCallback onTap) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 42),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? p.primary : p.cardAlt,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: active ? p.primary : p.border),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? p.onPrimary : p.text),
         ),
       ),
-    ),
-    child: card(
+    );
+  }
+
+  Widget _switchTile(SrPalette p, String title, String sub, bool value, ValueChanged<bool> onChanged) {
+    return SrCardAlt(
+      palette: p,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            backgroundColor: const Color(0xFFFFE7E6),
-            child: Icon(typeIcon(item.tipo), color: danger),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  typeLabel(item.tipo),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: ink,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(item.local?.endereco ?? 'Local não informado'),
-                const SizedBox(height: 4),
-                Text(
-                  item.descricao.isEmpty
-                      ? 'Sem detalhes adicionais'
-                      : item.descricao,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Válida até ${TimeOfDay.fromDateTime(item.validade.toLocal()).format(context)}',
-                  style: const TextStyle(color: primary, fontSize: 12),
-                ),
+                Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                Text(sub, style: TextStyle(fontSize: 10, color: p.muted)),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: primary),
+          Switch(value: value, activeThumbColor: p.cyan, onChanged: onChanged),
         ],
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _logoutBtn(SrPalette p) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onLogout,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(color: p.dangerBg, borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.logout, size: 18, color: p.danger),
+            const SizedBox(width: 6),
+            Text('Sair / Trocar Conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: p.danger)),
+          ],
+        ),
+      ),
+    );
+  }
 }

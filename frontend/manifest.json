@@ -1,0 +1,10 @@
+{
+  "name": "SafeRoute — Navegação Inteligente e Colaborativa",
+  "short_name": "SafeRoute",
+  "description": "Navegação colaborativa contra alagamentos, enchentes, obras e interdições em Americana, SBO, Nova Odessa e Sumaré.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0A5C6B",
+  "lang": "pt-BR"
+}

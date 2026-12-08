@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-variant": "#373435", "on-secondary": "#003827", "secondary": "#40efb7", "primary-fixed-dim": "#4cd6fb", "on-secondary-fixed": "#002116", "on-surface-variant": "#bcc9ce", "outline": "#869398", "inverse-primary": "#00677d", "on-primary-fixed": "#001f27", "surface-dim": "#151314", "inverse-surface": "#e8e1e2", "surface-container": "#211f20", "secondary-fixed": "#54fdc4", "error-container": "#93000a", "surface": "#151314", "surface-container-low": "#1d1b1c", "on-tertiary-fixed": "#410007", "surface-tint": "#4cd6fb", "primary-container": "#00b4d8", "on-surface": "#e8e1e2", "on-primary-container": "#00414f", "surface-container-highest": "#373435", "on-background": "#e8e1e2", "on-secondary-fixed-variant": "#00513b", "tertiary-container": "#ff7e7e", "on-error-container": "#ffdad6", "on-error": "#690005", "on-secondary-container": "#00543d", "tertiary-fixed": "#ffdad8", "surface-bright": "#3c3839", "tertiary": "#ffb3b1", "secondary-fixed-dim": "#27e0a9", "surface-container-lowest": "#100e0f", "on-primary": "#003642", "secondary-container": "#00d29c", "on-tertiary-container": "#7c0016", "on-tertiary-fixed-variant": "#92001c", "on-tertiary": "#680011", "primary-fixed": "#b3ebff", "tertiary-fixed-dim": "#ffb3b1", "inverse-on-surface": "#333031", "background": "#151314", "outline-variant": "#3d494d", "on-primary-fixed-variant": "#004e5f", "error": "#ffb4ab", "surface-container-high": "#2c292a", "primary": "#4cd6fb" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xl": "2rem", "space-xs": "0.25rem", "gutter": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "margin": "1rem" }, fontFamily: { "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"] }, fontSize: { "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "26px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#151314;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><button aria-label="Voltar" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors active:scale-95"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><div class="flex flex-col items-center text-center"><h1 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Saferoute   Emergência Sos</h1><span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-bold">Alerta Crítico Ativo</span></div><div class="flex items-center gap-space-xs"><div class="w-9 h-9 rounded-full bg-error-container/30 border border-error/40 flex items-center justify-center"><span class="material-symbols-outlined text-error text-[20px] animate-pulse">e911_emergency</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10 space-y-4 px-margin">
+<!-- 1. Alerta Crítico & Geoposicionamento Tático -->
+<section class="mt-3 flex flex-col gap-space-xs">
+<!-- Banner de Status Crítico -->
+<div class="relative overflow-hidden rounded-xl bg-error-container/40 p-space-md shadow-[0_0_30px_rgba(230,57,70,0.3)]">
+<div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-tertiary-container/20 blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10 mb-2">
+<div class="flex items-center gap-space-xs">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-error font-extrabold">Protocolo Sentinela 09-Ativo</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-highest/80 text-on-surface text-[11px] font-mono tracking-tight">Cód: #BR-SP-8942</span>
+</div>
+<div class="flex items-start gap-space-sm relative z-10">
+<div class="p-2 rounded-lg bg-surface-container-lowest/80 text-tertiary mt-0.5">
+<span class="material-symbols-outlined text-[20px]">fmd_bad</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-secondary font-semibold">Sinal Satelital Ativo</span>
+<span class="h-1 w-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Margem ±2.8m</span>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface font-bold truncate">Av. Paulista, 1578 (Masp)</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Bela Vista, São Paulo - SP</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Núcleo de Disparo SOS (Gatilho Biométrico/Pressão Tática) -->
+<section class="flex flex-col items-center justify-center py-2 relative">
+<!-- Halo Luminoso de Perigo -->
+<div class="absolute w-72 h-72 rounded-full bg-error-container/20 blur-3xl pointer-events-none"></div>
+<div class="relative flex items-center justify-center my-2">
+<!-- Aneis de Onda de Choque Pulso -->
+<div class="absolute w-64 h-64 rounded-full bg-error/10 animate-ping pointer-events-none" style="animation-duration: 2.8s;"></div>
+<div class="absolute w-56 h-56 rounded-full bg-error-container/30 animate-pulse pointer-events-none"></div>
+<!-- Anel de Progresso SVG SVG Circular -->
+<svg class="w-60 h-60 -rotate-90 transform pointer-events-none absolute" viewbox="0 0 100 100">
+<circle class="text-surface-container-highest/50" cx="50" cy="50" fill="transparent" r="44" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-tertiary-container transition-all duration-300" cx="50" cy="50" fill="transparent" id="countdown-circle" r="44" stroke="currentColor" stroke-dasharray="276" stroke-dashoffset="65" stroke-linecap="round" stroke-width="5"></circle>
+</svg>
+<!-- Botão Central Tátil SOS -->
+<button class="group relative z-10 w-44 h-44 rounded-full bg-gradient-to-b from-[#ff334b] via-[#e63946] to-[#93000a] text-on-surface shadow-[0_0_50px_rgba(230,57,70,0.65)] flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 select-none" id="sos-main-trigger">
+<span class="material-symbols-outlined text-[36px] text-white drop-shadow mb-0.5 animate-bounce" style="font-variation-settings: 'FILL' 1;">crisis_alert</span>
+<span class="font-headline-xl text-headline-xl text-white font-extrabold tracking-tight leading-none drop-shadow">SOS</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-white/90 font-bold mt-1">Acionar</span>
+</button>
+</div>
+<!-- Indicador de Status do Disparo -->
+<div class="mt-2 text-center flex flex-col items-center">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/90 shadow-md">
+<span class="inline-block w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-label-md text-label-md text-tertiary font-bold tracking-wide uppercase">Envio em andamento</span>
+<span class="font-label-md text-label-md text-on-surface font-mono bg-surface-container-lowest px-1.5 py-0.5 rounded text-primary">00:03s</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1.5">Pressione o botão ou solte para envio instantâneo</p>
+</div>
+<!-- Barra de Cancelamento Rápido -->
+<div class="w-full mt-3 bg-surface-container-low rounded-full p-1.5 flex items-center justify-between shadow-inner">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">keyboard_double_arrow_right</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Deslize para abortar alarme</span>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold active:scale-95 transition-colors hover:bg-surface-container-high">
+        Parar
+      </button>
+</div>
+</section>
+<!-- 3. Painel de Escuta & Transmissão Criptografada Ativa -->
+<section class="rounded-xl bg-surface-container p-space-md shadow-lg space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-3 h-3 rounded-full bg-error animate-ping"></div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Evidência em Nuvem</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-mono">REC: 00:48</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="rounded-lg bg-surface-container-lowest p-space-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary">mic</span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">Ao Vivo</span>
+</div>
+<div class="mt-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Áudio Ambiente</p>
+<p class="font-label-md text-label-md text-on-surface font-bold">Transmissão 128kbps</p>
+</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest p-space-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-secondary">videocam</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Câmera Dupla</span>
+</div>
+<div class="mt-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Back + Front</p>
+<p class="font-label-md text-label-md text-on-surface font-bold">Upload Imediato</p>
+</div>
+</div>
+</div>
+<!-- Toggle Modo Discreto -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[20px]">visibility_off</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Modo Pânico Silencioso</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Apaga tela, bloqueia som e mantém envio</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</section>
+<!-- 4. Ações de Apoio Governamental & Emergência (1-Toque) -->
+<section class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">Discagem Prioritária</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Canal Livre</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<!-- 190 Polícia -->
+<a class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container active:scale-95 transition-all hover:bg-surface-container-high group" href="tel:190">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 text-primary flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]">local_police</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">190</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Polícia Militar</span>
+</a>
+<!-- 192 SAMU -->
+<a class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container active:scale-95 transition-all hover:bg-surface-container-high group" href="tel:192">
+<div class="w-10 h-10 rounded-full bg-error-container/30 text-error flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]">medical_services</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">192</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">SAMU Resgate</span>
+</a>
+<!-- 193 Bombeiros -->
+<a class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container active:scale-95 transition-all hover:bg-surface-container-high group" href="tel:193">
+<div class="w-10 h-10 rounded-full bg-tertiary-container/20 text-tertiary flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]">fire_truck</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">193</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Bombeiros</span>
+</a>
+</div>
+</section>
+<!-- 5. Círculo de Confiança - Transmissão Imediata -->
+<section class="rounded-xl bg-surface-container p-space-md space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">supervised_user_circle</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Círculo de Confiança</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-medium">3/3 Conectados</span>
+</div>
+<!-- Lista de Contatos com Status em Tempo Real -->
+<div class="space-y-2">
+<!-- Contato 1 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary text-sm">CM</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-secondary ring-2 ring-surface"></span>
+</div>
+<div class="truncate">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Carlos M. <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">(Irmão)</span></p>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span> Rastreamento GPS ao vivo aberto
+            </p>
+</div>
+</div>
+<a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" href="tel:5511999990001">
+<span class="material-symbols-outlined text-[16px]">call</span>
+</a>
+</div>
+<!-- Contato 2 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-secondary text-sm">JS</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-secondary ring-2 ring-surface"></span>
+</div>
+<div class="truncate">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Juliana S. <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">(Mãe)</span></p>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span> SMS de Emergência entregue
+            </p>
+</div>
+</div>
+<a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" href="tel:5511999990002">
+<span class="material-symbols-outlined text-[16px]">call</span>
+</a>
+</div>
+<!-- Contato 3 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-tertiary text-sm">PR</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary-container animate-ping"></span>
+</div>
+<div class="truncate">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Roberto <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">(Pai)</span></p>
+<p class="font-label-sm text-label-sm text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] animate-spin">sync</span> Discando automaticamente...
+            </p>
+</div>
+</div>
+<a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" href="tel:5511999990003">
+<span class="material-symbols-outlined text-[16px]">call</span>
+</a>
+</div>
+</div>
+<!-- Ação Compartilhar Link Criptografado -->
+<button class="w-full py-2.5 px-3 rounded-lg bg-surface-container-lowest flex items-center justify-center gap-2 text-primary font-label-md text-label-md font-bold active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">share_location</span>
+      Copiar Link Rastreio Temporário com Token
+    </button>
+</section>
+<!-- 6. Mecanismo de Cancelamento com Código Seguro (Proteção contra Coação) -->
+<section class="flex flex-col items-center pt-2 pb-4 space-y-2">
+<button class="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-surface-container text-on-surface font-label-md text-label-md font-bold hover:bg-surface-container-high active:scale-95 transition-colors shadow">
+<span class="material-symbols-outlined text-[18px] text-tertiary">lock_reset</span>
+      Desativar Alerta com PIN Seguro
+    </button>
+<p class="text-center font-label-sm text-label-sm text-on-surface-variant max-w-xs leading-relaxed">
+      Em caso de coação, use seu PIN falso para simular desativação mantendo o envio silencioso às autoridades.
+    </p>
+</section>
+<!-- Script Interativo para Pulsação Tátil e Simulação de Interação -->
+<script>
+    (function() {
+      const sosBtn = document.getElementById('sos-main-trigger');
+      if (sosBtn) {
+        sosBtn.addEventListener('click', function() {
+          if (navigator.vibrate) {
+            navigator.vibrate([100, 50, 100, 50, 250]);
+          }
+          sosBtn.classList.add('scale-105');
+          setTimeout(() => sosBtn.classList.remove('scale-105'), 200);
+        });
+      }
+    })();
+  </script>
+</div></main></body></html>

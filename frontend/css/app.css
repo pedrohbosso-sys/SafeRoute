@@ -1,0 +1,156 @@
+:root {
+  --sr-primary: #0a5c6b;
+  --sr-primary-dark: #074450;
+  --sr-cyan: #00b4d8;
+  --sr-bg: #f1f5f9;
+  --sr-card: #ffffff;
+  --sr-card-alt: #f8fafc;
+  --sr-text: #0f172a;
+  --sr-muted: #475569;
+  --sr-border: #e2e8f0;
+  --sr-danger: #dc2626;
+  --sr-danger-bg: #fef2f2;
+  --sr-warn: #d97706;
+  --sr-warn-bg: #fffbeb;
+  --sr-safe: #059669;
+  --sr-safe-bg: #ecfdf5;
+}
+
+body.dark-mode {
+  --sr-primary: #00b4d8;
+  --sr-primary-dark: #0096c7;
+  --sr-cyan: #4cd6fb;
+  --sr-bg: #0b090a;
+  --sr-card: #161a1d;
+  --sr-card-alt: #212529;
+  --sr-text: #f8f9fa;
+  --sr-muted: #adb5bd;
+  --sr-border: #2b3035;
+  --sr-danger: #ff6b6b;
+  --sr-danger-bg: rgba(230, 57, 70, 0.16);
+  --sr-warn: #fbbf24;
+  --sr-warn-bg: rgba(244, 162, 97, 0.16);
+  --sr-safe: #40efb7;
+  --sr-safe-bg: rgba(64, 239, 183, 0.14);
+}
+
+body.high-contrast {
+  --sr-primary: #ffff00;
+  --sr-primary-dark: #ffd60a;
+  --sr-cyan: #00f5d4;
+  --sr-bg: #000000;
+  --sr-card: #0a0a0a;
+  --sr-card-alt: #141414;
+  --sr-text: #ffffff;
+  --sr-muted: #f1f5f9;
+  --sr-border: #ffffff;
+  --sr-danger: #ff4d4d;
+  --sr-danger-bg: #3b0000;
+  --sr-warn: #ffd60a;
+  --sr-warn-bg: #332900;
+  --sr-safe: #00ff88;
+  --sr-safe-bg: #00331b;
+}
+
+html, body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--sr-bg);
+  color: var(--sr-text);
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Escalamento de Fonte para Acessibilidade PCD */
+body.font-lg { font-size: 114%; }
+body.font-lg .text-xs { font-size: 0.85rem !important; }
+body.font-lg .text-sm { font-size: 0.98rem !important; }
+body.font-lg .text-base { font-size: 1.12rem !important; }
+
+body.font-xl { font-size: 128%; }
+body.font-xl .text-xs { font-size: 0.95rem !important; }
+body.font-xl .text-sm { font-size: 1.08rem !important; }
+body.font-xl .text-base { font-size: 1.24rem !important; }
+
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+.sr-surface {
+  background-color: var(--sr-bg);
+  color: var(--sr-text);
+}
+
+.sr-card {
+  background-color: var(--sr-card);
+  color: var(--sr-text);
+  border: 1px solid var(--sr-border);
+}
+
+.sr-card-alt {
+  background-color: var(--sr-card-alt);
+  color: var(--sr-text);
+  border: 1px solid var(--sr-border);
+}
+
+.sr-text-muted {
+  color: var(--sr-muted);
+}
+
+.sr-btn-primary {
+  background-color: var(--sr-primary);
+  color: #ffffff;
+}
+body.high-contrast .sr-btn-primary,
+body.dark-mode .sr-btn-primary {
+  color: #030712;
+  font-weight: 700;
+}
+
+.sr-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* Foco visível para teclado e leitores de tela */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--sr-cyan) !important;
+  outline-offset: 2px;
+}
+
+/* Tamanho mínimo acessível para alvos de toque */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet tweaks */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  z-index: 1;
+}
+.sr-custom-pin {
+  background: transparent;
+  border: none;
+}
+body.high-contrast .leaflet-tile-pane {
+  filter: contrast(1.4) brightness(0.85);
+}
+body.dark-mode .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.9) contrast(0.95);
+}
+
+/* Mobile shell frame on desktop */
+@media (min-width: 768px) {
+  body.desktop-shell {
+    background: linear-gradient(135deg, #0b1922 0%, #0f172a 55%, #09252e 100%);
+  }
+}
