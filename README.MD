@@ -2,6 +2,8 @@
 
 > Aplicativo de navegação que busca melhorar a mobilidade urbana por meio da identificação colaborativa de alagamentos, enchentes, obras e interdições, oferecendo rotas alternativas aos motoristas.
 
+---
+
 ## Sumário
 
 1. [Sobre o Projeto](#1-sobre-o-projeto)
@@ -15,21 +17,22 @@
 9. [Funcionalidades do Sistema](#9-funcionalidades-do-sistema)
 10. [Modelagem do Banco de Dados](#10-modelagem-do-banco-de-dados)
 11. [Regras de Negócio](#11-regras-de-negócio)
-12. [Tecnologias Propostas](#12-tecnologias-propostas)
-13. [Wireframes e Prototipagem](#13-wireframes-e-prototipagem)
-14. [Escopo do Projeto](#14-escopo-do-projeto)
-15. [Riscos e Desafios](#15-riscos-e-desafios)
-16. [Planejamento — Semana 1](#16-planejamento--semana-1)
-17. [Fontes de Pesquisa e Levantamento Regional](#17-fontes-de-pesquisa-e-levantamento-regional)
-18. [Considerações Finais](#18-considerações-finais)
+12. [Tecnologias Utilizadas](#12-tecnologias-utilizadas)
+13. [Instalação e Execução](#13-instalação-e-execução)
+14. [Wireframes e Prototipagem](#14-wireframes-e-prototipagem)
+15. [Escopo do Projeto](#15-escopo-do-projeto)
+16. [Riscos e Desafios](#16-riscos-e-desafios)
+17. [Planejamento — Semana 1](#17-planejamento--semana-1)
+18. [Fontes de Pesquisa e Levantamento Regional](#18-fontes-de-pesquisa-e-levantamento-regional)
+19. [Considerações Finais](#19-considerações-finais)
 
 ---
 
 ## 1. Sobre o Projeto
 
-O **SafeRoute** é uma proposta de aplicativo de navegação para Android e iOS, inspirado em plataformas como Waze e Google Maps, mas com foco especial na identificação de problemas nas vias públicas.
+O **SafeRoute** é um aplicativo de navegação para Android e iOS, inspirado em plataformas como Waze e Google Maps, mas com foco especial na identificação de problemas nas vias públicas.
 
-A aplicação enviara avisos para que o motorista evite os principais pontos de enchentes de acordo com a previsão do tempo ele também permitirá que motoristas compartilhem informações sobre alagamentos, enchentes, ajudando outros usuários a evitar trechos comprometidos durante seus deslocamentos.
+A aplicação busca enviar avisos para que o motorista evite pontos de enchentes e alagamentos. Também permite que motoristas compartilhem informações sobre problemas nas vias, ajudando outros usuários a evitar trechos comprometidos durante seus deslocamentos.
 
 Inicialmente, o projeto terá como região de atuação os municípios de:
 
@@ -194,8 +197,6 @@ O modelo utiliza relacionamentos entre as entidades para permitir o registro e o
 
 ### 10.1 Diagrama Entidade-Relacionamento (DER)
 
-O diagrama abaixo representa a estrutura inicial do banco de dados e os relacionamentos entre suas entidades.
-
 ```mermaid
 erDiagram
     USUARIO ||--o{ OCORRENCIA : registra
@@ -219,6 +220,7 @@ erDiagram
         string cargo
         datetime created_at
     }
+
     LOCAL {
         int id PK
         string endereco
@@ -226,6 +228,7 @@ erDiagram
         decimal longitude
         datetime created_at
     }
+
     OCORRENCIA {
         int id PK
         int usuario_id FK
@@ -237,6 +240,7 @@ erDiagram
         string status
         datetime created_at
     }
+
     CONFIRMACAO {
         int id PK
         int ocorrencia_id FK
@@ -245,6 +249,7 @@ erDiagram
         text descricao
         datetime data_confirmacao
     }
+
     ROTA {
         int id PK
         int usuario_id FK
@@ -255,6 +260,7 @@ erDiagram
         string status
         datetime created_at
     }
+
     ALERTA {
         int id PK
         int rota_id FK
@@ -263,6 +269,7 @@ erDiagram
         text descricao
         datetime data_alerta
     }
+
     HISTORICO_OCORRENCIAS {
         int id PK
         int local_id FK
@@ -294,8 +301,8 @@ Os principais relacionamentos definidos na modelagem são:
 - Um usuário pode registrar várias ocorrências.
 - Um local pode possuir várias ocorrências.
 - Uma ocorrência pode receber várias confirmações.
-- Cada usuário pode avaliar uma ocorrência uma única vez: confirmar que continua ativa ou sinalizar que não existe mais.
-- O autor de uma ocorrência não pode avaliá-la.
+- Cada usuário poderá avaliar uma ocorrência uma única vez.
+- O autor de uma ocorrência não poderá avaliar seu próprio relato.
 - Um usuário pode criar várias rotas.
 - Uma rota possui um local de origem e um local de destino.
 - Uma rota pode gerar vários alertas.
@@ -318,73 +325,207 @@ Os principais relacionamentos definidos na modelagem são:
 - RN09: o sistema deverá priorizar a segurança do motorista durante a navegação.
 - RN10: a localização deverá ser utilizada conforme as permissões concedidas pelo usuário.
 
-## 12. Tecnologias Propostas
-
-As tecnologias abaixo são sugestões iniciais e poderão ser ajustadas durante o desenvolvimento.
+## 12. Tecnologias Utilizadas
 
 | Tecnologia | Finalidade |
 |---|---|
 | Flutter | Desenvolvimento multiplataforma. |
 | Dart | Linguagem de programação. |
-| Supabase | Backend e autenticação. |
-| PostgreSQL | Banco de dados. |
-| Mapbox ou Google Maps | Exibição de mapas. |
-| GPS | Identificação da localização. |
+| Supabase | Backend e serviços de banco de dados e autenticação. |
+| PostgreSQL | Banco de dados utilizado pelo Supabase. |
+| Git | Controle de versão. |
+| GitHub | Hospedagem do código-fonte. |
+| GPS | Identificação da localização do usuário. |
 
-## 13. Como Baixar e Executar o Projeto
+**Observação:** serviços de mapas e roteamento, como Mapbox ou Google Maps, poderão ser integrados conforme as necessidades do desenvolvimento.
 
-### Pré-requisitos
-Antes de começar, certifique-se de ter instalado na sua máquina:
-- [Git](https://git-scm.com/) *(opcional, caso prefira baixar via ZIP)*
-- [Node.js](https://nodejs.org/) *(para executar o backend e o frontend)*
-- [Flutter](https://flutter.dev/) *(caso deseje rodar o aplicativo mobile em `flutter_app`)*
+## 13. Instalação e Execução
 
----
+Siga as etapas abaixo para baixar, configurar e executar o SafeRoute em sua máquina.
 
-### Passo 1: Baixar o repositório
+### 13.1 Pré-requisitos
 
-**Opção A — Pelo botão Download (Mais simples):**
-1. No topo desta página, clique no botão verde **Code**.
-2. Selecione **Download ZIP**.
-3. Extraia o arquivo baixado em uma pasta de sua preferência.
+Antes de começar, certifique-se de ter instalado:
 
-**Opção B — Via Git (Terminal):**
-1. Abra o terminal (Prompt de Comando, PowerShell ou Git Bash).
-2. Execute o comando abaixo para clonar o projeto:
-   ```bash
-   git clone [https://github.com/pedrohbosso-sys/SafeRoute.git](https://github.com/pedrohbosso-sys/SafeRoute.git)
-   ```
-3. Entre na pasta do projeto:
-   ```bash
-   cd SafeRoute
-   ```
+- [Git](https://git-scm.com/downloads) — para clonar o repositório.
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) — ambiente de desenvolvimento mobile.
+- [Android Studio](https://developer.android.com/studio) — para configurar o Android SDK e emuladores.
+- [Visual Studio Code](https://code.visualstudio.com/) — editor de código recomendado (opcional).
 
----
+Caso queira executar também os componentes de backend desenvolvidos em Node.js, instale:
 
-### Passo 2: Executar o projeto
+- [Node.js](https://nodejs.org/) — ambiente de execução JavaScript.
 
-**No Windows (Forma rápida):**
-1. Abra a pasta do projeto extraída/clonada.
-2. Dê um duplo clique no arquivo **`iniciar-projeto.bat`** para instalar dependências e iniciar os serviços automaticamente.
+### 13.2 Baixar o repositório
 
-**Execução manual (Terminal):**
-1. Na raiz do projeto, instale as dependências:
-   ```bash
-   npm install
-   ```
-2. Caso queira rodar o aplicativo mobile em Flutter:
-   ```bash
-   cd flutter_app
-   flutter pub get
-   flutter run
-   ```
+Existem duas maneiras de baixar o SafeRoute.
 
----
+**Opção A — Download pelo GitHub**
 
-### Passo 3: Configurar o IP na rede local (opcional)
-Para testar o aplicativo em um celular na mesma rede Wi-Fi:
-1. Descubra o IP local do seu computador executando `ipconfig` no terminal (Windows) — procure por **Endereço IPv4** (ex.: `192.168.10.112`).
-2. Substitua `localhost` pelo seu IP local na configuração da API (ex.: `http://192.168.10.112:3000`).
+1. Acesse o repositório oficial: [SafeRoute — GitHub](https://github.com/pedrohbosso-sys/SafeRoute).
+2. Clique no botão verde **Code**.
+3. Selecione **Download ZIP**.
+4. Aguarde o download.
+5. Extraia o arquivo ZIP em uma pasta de sua preferência.
+
+**Opção B — Clonar utilizando Git**
+
+Abra o terminal (CMD, PowerShell ou Git Bash) e execute:
+
+```bash
+git clone https://github.com/pedrohbosso-sys/SafeRoute.git
+```
+
+Entre na pasta do projeto:
+
+```bash
+cd SafeRoute
+```
+
+### 13.3 Verificar o ambiente Flutter
+
+Para verificar se o Flutter está instalado e configurado corretamente, execute:
+
+```bash
+flutter doctor
+```
+
+Caso sejam identificadas dependências pendentes, siga as orientações apresentadas pelo comando.
+
+Verifique também os dispositivos disponíveis:
+
+```bash
+flutter devices
+```
+
+### 13.4 Instalar as dependências do Flutter
+
+Entre na pasta do aplicativo:
+
+```bash
+cd flutter_app
+```
+
+Instale as dependências definidas no arquivo `pubspec.yaml`:
+
+```bash
+flutter pub get
+```
+
+### 13.5 Configurar o dispositivo Android
+
+É possível executar o SafeRoute em:
+
+- Um celular Android conectado via USB.
+- Um emulador Android configurado pelo Android Studio.
+
+Para utilizar um celular:
+
+1. Acesse as configurações do aparelho.
+2. Ative as opções de desenvolvedor.
+3. Habilite a depuração USB.
+4. Conecte o aparelho ao computador.
+5. Autorize a conexão quando solicitado.
+
+Confira se o dispositivo foi reconhecido:
+
+```bash
+flutter devices
+```
+
+### 13.6 Executar o aplicativo
+
+Com o dispositivo conectado ou emulador iniciado, execute:
+
+```bash
+flutter run
+```
+
+O Flutter irá compilar e iniciar o SafeRoute no dispositivo selecionado.
+
+### 13.7 Executar no navegador (opcional)
+
+Caso o suporte Web esteja configurado no projeto, execute:
+
+```bash
+flutter run -d chrome
+```
+
+### 13.8 Configuração do backend
+
+Caso esteja utilizando os componentes de backend em Node.js, entre na pasta correspondente ao backend e instale as dependências:
+
+```bash
+npm install
+```
+
+A execução do backend dependerá dos scripts e das configurações disponíveis no respectivo `package.json`.
+
+Caso exista um arquivo de inicialização automatizada, como `iniciar-projeto.bat`, também poderá ser utilizado para facilitar a execução no Windows, desde que esteja configurado no repositório.
+
+### 13.9 Configuração do Supabase
+
+O SafeRoute utiliza o Supabase como serviço de backend e banco de dados.
+
+Para configurar a conexão:
+
+1. Acesse [Supabase](https://supabase.com/).
+2. Crie ou acesse um projeto.
+3. Consulte as configurações de conexão do projeto.
+4. Configure as variáveis necessárias na aplicação, conforme a implementação.
+5. Certifique-se de que as tabelas e permissões necessárias estejam configuradas.
+
+**Importante:** não compartilhe chaves privadas, senhas ou credenciais administrativas no repositório público. Utilize variáveis de ambiente ou arquivos locais de configuração protegidos pelo `.gitignore`.
+
+### 13.10 Configuração de IP na rede local (opcional)
+
+Para testar o aplicativo em um celular conectado à mesma rede Wi-Fi do computador:
+
+1. Abra o CMD ou PowerShell no Windows.
+2. Execute:
+
+```bash
+ipconfig
+```
+
+3. Localize o campo **Endereço IPv4**.
+4. Utilize o IP encontrado na configuração de conexão da API, substituindo `localhost` pelo endereço local do computador.
+
+Exemplo:
+
+```text
+http://192.168.10.112:3000
+```
+
+O endereço e a porta devem corresponder à configuração real do backend.
+
+### 13.11 Comandos úteis
+
+| Comando | Descrição |
+|---|---|
+| `flutter doctor` | Verifica o ambiente Flutter. |
+| `flutter devices` | Lista os dispositivos disponíveis. |
+| `flutter pub get` | Instala as dependências Flutter. |
+| `flutter run` | Executa o aplicativo. |
+| `flutter clean` | Limpa os arquivos de compilação. |
+| `flutter analyze` | Analisa o código do projeto. |
+| `flutter test` | Executa os testes automatizados. |
+| `npm install` | Instala as dependências Node.js. |
+
+### 13.12 Executar os testes
+
+Para executar os testes automatizados do aplicativo Flutter:
+
+```bash
+cd flutter_app
+flutter test
+```
+
+Para analisar possíveis problemas no código:
+
+```bash
+flutter analyze
+```
 
 ## 14. Wireframes e Prototipagem
 
@@ -432,7 +573,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 
 [Visualizar protótipo no Stitch](https://stitch.google.com/projects/969862646073581713)
 
-**Ferramenta sugerida para prototipagem:** Stitch.
+**Ferramenta utilizada para prototipagem:** Stitch.
 
 ## 15. Escopo do Projeto
 
@@ -483,7 +624,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 
 Para fundamentar o desenvolvimento do **SafeRoute**, foram consultadas fontes oficiais das prefeituras de Americana, Santa Bárbara d’Oeste, Nova Odessa e Sumaré, além de informações disponibilizadas pelo **Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN)**.
 
-As fontes reúnem documentos técnicos, notícias e registros relacionados a alagamentos, enchentes, drenagem urbana, interdições de vias públicas e ações realizadas pelas Defesas Civis municipais. Esse levantamento contribui para contextualizar o problema de mobilidade urbana abordado pelo projeto.
+As fontes reúnem documentos técnicos, notícias e registros relacionados a alagamentos, enchentes, drenagem urbana, interdições de vias públicas e ações realizadas pelas Defesas Civis municipais.
 
 > **Nota:** os links abaixo são referências documentais e históricas. A existência de um registro não significa que o local esteja alagado ou interditado atualmente. As condições em tempo real deverão ser verificadas por meio de informações atualizadas e ocorrências confirmadas no aplicativo.
 
@@ -563,8 +704,10 @@ O SafeRoute busca desenvolver uma solução tecnológica voltada a um problema r
 
 Por meio da colaboração entre motoristas, o aplicativo pretende oferecer informações sobre as condições das vias e facilitar a identificação de caminhos alternativos.
 
-Nesta primeira etapa, foram definidos o problema, a proposta de solução, o público-alvo, os requisitos iniciais, a modelagem do banco de dados, as tecnologias propostas e a estrutura das telas.
+Nesta primeira etapa, foram definidos o problema, a proposta de solução, o público-alvo, os requisitos iniciais, a modelagem do banco de dados, as tecnologias utilizadas e a estrutura das telas.
 
 As próximas etapas do projeto serão destinadas ao aprofundamento dos requisitos, desenvolvimento do protótipo e implementação das funcionalidades.
+
+---
 
 **SafeRoute — Seu caminho mais seguro começa com a informação.**
