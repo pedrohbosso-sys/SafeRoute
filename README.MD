@@ -331,6 +331,29 @@ As tecnologias abaixo são sugestões iniciais e poderão ser ajustadas durante 
 | Mapbox ou Google Maps | Exibição de mapas. |
 | GPS | Identificação da localização. |
 
+## 13. Como Baixar e Executar o Projeto
+
+### Pré-requisitos
+Antes de começar, certifique-se de ter instalado na sua máquina:
+- [Git](https://git-scm.com/) *(opcional, caso prefira baixar via ZIP)*
+- [Node.js](https://nodejs.org/) *(para executar o backend e o frontend)*
+- [Flutter](https://flutter.dev/) *(caso deseje rodar o aplicativo mobile em `flutter_app`)*
+
+---
+
+### Passo 1: Baixar o repositório
+
+**Opção A — Pelo botão Download (Mais simples):**
+1. No topo desta página, clique no botão verde **Code**.
+2. Selecione **Download ZIP**.
+3. Extraia o arquivo baixado em uma pasta de sua preferência.
+
+**Opção B — Via Git (Terminal):**
+1. Abra o terminal (Prompt de Comando, PowerShell ou Git Bash).
+2. Execute o comando abaixo para clonar o projeto:
+   ```bash
+   git clone [https://github.com/pedrohbosso-sys/SafeRoute.git](https://github.com/pedrohbosso-sys/SafeRoute.git)
+
 ## 13. Wireframes e Prototipagem
 
 A primeira versão do protótipo deverá apresentar as seguintes telas:
