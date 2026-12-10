@@ -353,19 +353,51 @@ Antes de começar, certifique-se de ter instalado na sua máquina:
 2. Execute o comando abaixo para clonar o projeto:
    ```bash
    git clone [https://github.com/pedrohbosso-sys/SafeRoute.git](https://github.com/pedrohbosso-sys/SafeRoute.git)
+   ```
+3. Entre na pasta do projeto:
+   ```bash
+   cd SafeRoute
+   ```
 
-## 13. Wireframes e Prototipagem
+---
+
+### Passo 2: Executar o projeto
+
+**No Windows (Forma rápida):**
+1. Abra a pasta do projeto extraída/clonada.
+2. Dê um duplo clique no arquivo **`iniciar-projeto.bat`** para instalar dependências e iniciar os serviços automaticamente.
+
+**Execução manual (Terminal):**
+1. Na raiz do projeto, instale as dependências:
+   ```bash
+   npm install
+   ```
+2. Caso queira rodar o aplicativo mobile em Flutter:
+   ```bash
+   cd flutter_app
+   flutter pub get
+   flutter run
+   ```
+
+---
+
+### Passo 3: Configurar o IP na rede local (opcional)
+Para testar o aplicativo em um celular na mesma rede Wi-Fi:
+1. Descubra o IP local do seu computador executando `ipconfig` no terminal (Windows) — procure por **Endereço IPv4** (ex.: `192.168.10.112`).
+2. Substitua `localhost` pelo seu IP local na configuração da API (ex.: `http://192.168.10.112:3000`).
+
+## 14. Wireframes e Prototipagem
 
 A primeira versão do protótipo deverá apresentar as seguintes telas:
 
-### 13.1 Tela de Login e Cadastro
+### 14.1 Tela de Login e Cadastro
 
 - Campo de e-mail;
 - Campo de senha;
 - Botão de login;
 - Opção de criar conta.
 
-### 13.2 Tela Inicial
+### 14.2 Tela Inicial
 
 - Mapa interativo;
 - Localização atual;
@@ -373,7 +405,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 - Identificação de ocorrências;
 - Acesso ao perfil.
 
-### 13.3 Tela de Rotas
+### 14.3 Tela de Rotas
 
 - Origem e destino;
 - Rota principal;
@@ -381,7 +413,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 - Distância e tempo estimado;
 - Botão para iniciar navegação.
 
-### 13.4 Tela de Ocorrências
+### 14.4 Tela de Ocorrências
 
 - Alagamentos;
 - Enchentes;
@@ -389,20 +421,20 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 - Interdições;
 - Confirmação de ocorrências.
 
-### 13.5 Tela de Registro de Ocorrências
+### 14.5 Tela de Registro de Ocorrências
 
 - Seleção do tipo de problema;
 - Localização da ocorrência;
 - Campo para descrição;
 - Opção de enviar o registro.
 
-### 13.6 Protótipos de Wireframe
+### 14.6 Protótipos de Wireframe
 
 [Visualizar protótipo no Stitch](https://stitch.google.com/projects/969862646073581713)
 
 **Ferramenta sugerida para prototipagem:** Stitch.
 
-## 14. Escopo do Projeto
+## 15. Escopo do Projeto
 
 ### Primeira Versão (MVP)
 
@@ -424,7 +456,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 - Análise de padrões de alagamentos;
 - Expansão para outras regiões.
 
-## 15. Riscos e Desafios
+## 16. Riscos e Desafios
 
 | Desafio | Possível solução |
 |---|---|
@@ -435,7 +467,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 | Rotas incorretas | Integração com serviço de roteamento. |
 | Segurança ao dirigir | Alertas por áudio e interface simplificada. |
 
-## 16. Planejamento — Semana 1
+## 17. Planejamento — Semana 1
 
 **Objetivo:** identificar um problema e definir os requisitos iniciais do projeto.
 
@@ -447,7 +479,7 @@ A primeira versão do protótipo deverá apresentar as seguintes telas:
 | Dia 4 | Desenvolvimento dos wireframes. | Protótipo inicial. |
 | Dia 5 | Organização e revisão da documentação. | Entrega final. |
 
-## 17. Fontes de Pesquisa e Levantamento Regional
+## 18. Fontes de Pesquisa e Levantamento Regional
 
 Para fundamentar o desenvolvimento do **SafeRoute**, foram consultadas fontes oficiais das prefeituras de Americana, Santa Bárbara d’Oeste, Nova Odessa e Sumaré, além de informações disponibilizadas pelo **Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN)**.
 
@@ -455,7 +487,7 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 
 > **Nota:** os links abaixo são referências documentais e históricas. A existência de um registro não significa que o local esteja alagado ou interditado atualmente. As condições em tempo real deverão ser verificadas por meio de informações atualizadas e ocorrências confirmadas no aplicativo.
 
-### 17.1 Americana (SP)
+### 18.1 Americana (SP)
 
 - **Plano Municipal de Drenagem de Americana** — documento técnico relacionado às áreas com riscos de inundação e aos problemas de drenagem urbana.  
   [Acessar o documento](https://www.americana.sp.gov.br/legislacao/anexos/lei6049_PlanodeDrenagem.pdf)
@@ -469,7 +501,7 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 - **Impactos das fortes chuvas** — registro de 179 milímetros de chuva em 72 horas e impactos nas proximidades do Ribeirão Quilombo.  
   [Acessar a notícia](https://www.americana.sp.gov.br/americana-index.php?a=noticia&id=37063)
 
-### 17.2 Santa Bárbara d’Oeste (SP)
+### 18.2 Santa Bárbara d’Oeste (SP)
 
 - **Situação de emergência após chuvas intensas** — notícia sobre alagamentos e danos à ponte Roldão Jorge Ferreira, entre os bairros San Marino e Jardim das Laranjeiras.  
   [Acessar a notícia](https://www.santabarbara.sp.gov.br/portal/noticias/0/3/73913/prefeitura-de-santa-barbara-doeste-decreta-situacao-de-emergencia-apos-chuvas-intensas/)
@@ -477,7 +509,7 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 - **Decreto Municipal nº 7.808/2026** — documento oficial que declara situação de emergência nas áreas afetadas pelas chuvas intensas no município.  
   [Acessar o decreto](https://www.santabarbara.sp.gov.br/portal/leis_decretos/20161)
 
-### 17.3 Nova Odessa (SP)
+### 18.3 Nova Odessa (SP)
 
 - **Defesa Civil recebe doação de água sanitária** — publicação municipal relacionada à atuação da Defesa Civil.  
   [Acessar a notícia](https://novaodessa.sp.gov.br/defesa-civil-de-nova-odessa-recebe-doacao-de-600-litros-de-agua-sanitaria-de-empresa-sumareense)
@@ -491,7 +523,7 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 - **Limpeza de ruas atingidas pelas chuvas** — notícia sobre os trabalhos no Jardim São Jorge e em regiões afetadas pelas chuvas, além do monitoramento do Ribeirão Quilombo.  
   [Acessar a notícia](https://novaodessa.sp.gov.br/noticias/destaques/forca-tarefa-em-nova-odessa-trabalha-na-limpeza-das-ruas-atingidas-pelas-chuvas-1)
 
-### 17.4 Sumaré (SP)
+### 18.4 Sumaré (SP)
 
 - **Regiões atingidas por alagamentos** — publicação sobre ações de prevenção à leptospirose após enchentes nos bairros Vila Diva, Três Pontes, Jardim Primavera e São Domingos, além da Rua Crenac.  
   [Acessar a notícia](https://www.sumare.sp.gov.br/cidadao/noticia/sumare-reforca-prevencao-a-leptospirose-nas-regioes-atingidas-por-alagamentos)
@@ -499,7 +531,7 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 - **Plano Diretor de Sumaré** — documento de planejamento urbano que pode apoiar análises territoriais e ambientais do município.  
   [Acessar o documento](https://www.sumare.sp.gov.br/plano_diretor/arquivos/mapVol1/VOLUME01COMPLETO.pdf)
 
-### 17.5 Fontes Federais — CEMADEN
+### 18.5 Fontes Federais — CEMADEN
 
 - **Municípios monitorados** — informações sobre municípios monitorados em razão do histórico de desastres naturais, incluindo inundações, enxurradas e grandes alagamentos.  
   [Acessar a página](https://www.gov.br/cemaden/pt-br/paginas/municipios-monitorados)
@@ -513,19 +545,19 @@ As fontes reúnem documentos técnicos, notícias e registros relacionados a ala
 - **Mapas Interativos** — ferramenta de visualização de informações relacionadas ao monitoramento e à prevenção de desastres.  
   [Acessar os mapas](https://educacao.cemaden.gov.br/mapas-interativos-do-cemaden-ciencia-aplicada-na-prevencao-de-desastres/)
 
-### 17.6 Referências Complementares
+### 18.6 Referências Complementares
 
 - **Waze** — recursos de navegação, trânsito e alertas colaborativos.
 - **Google Maps** — recursos de mapas, pesquisa de destinos e rotas alternativas.
 - **Apple Maps** — recursos de navegação e informações de trânsito.
 
-### 17.7 Considerações sobre o Levantamento
+### 18.7 Considerações sobre o Levantamento
 
 As informações consultadas ajudam a demonstrar a existência de problemas relacionados a alagamentos, enchentes, drenagem urbana e interdições nas cidades abrangidas pelo SafeRoute.
 
 Os registros apresentados são utilizados como **referências documentais e históricas**. Eles não indicam, necessariamente, que os locais estejam alagados ou interditados no momento da consulta. A identificação de ocorrências em tempo real será realizada por meio das informações enviadas e confirmadas pelos usuários do aplicativo.
 
-## 18. Considerações Finais
+## 19. Considerações Finais
 
 O SafeRoute busca desenvolver uma solução tecnológica voltada a um problema real de mobilidade urbana.
 
